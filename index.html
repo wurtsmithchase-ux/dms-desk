@@ -2162,12 +2162,12 @@ function treasury(){
 function recapNext(){return Math.max(0,...S.notes.filter(n=>n.category==="session").map(n=>n.session||0))+1}
 function nextSession(){return Math.max(0,...sessList(),...S.notes.filter(n=>n.category==="session").map(n=>n.session||0),...S.scenes.map(s=>num(s.session)||0))+1}
 /* The design's page header for the DM's screens: a small italic line, the gilt title, search, + New entry and Begin the session.
-   o.search replaces the search button (the Library uses its own box); o.extra adds buttons before + New entry. */
+   o.search replaces the search button (the Library uses its own box); o.extra adds buttons before + New entry; o.noNew leaves that button out. */
 function pageHead(sub,title,o={}){
   if(!isDM())return `<div class="bar"><h2>${title}</h2>${o.search||""}</div>`;
   return `<header class="ph${o.cls?" "+o.cls:""}"><div class="ph-t">${sub?`<span class="ph-sub">${sub}</span>`:""}<h2 class="ph-h">${title}</h2></div>
     ${o.search||`<button type="button" class="ph-search" data-act="gsearch" aria-label="Search every entry">${navIco("search")}<span>Search every entry</span><kbd>/</kbd></button>`}
-    ${o.extra||""}<button type="button" class="btn ph-new" data-act="phNew">${o.newLabel?"+ "+esc(o.newLabel):"+ New entry"}</button><button type="button" class="btn primary ph-go" data-act="tmOpen" title="Open the Session Table (T)">Begin the session ❯</button></header>`}
+    ${o.extra||""}${o.noNew?"":`<button type="button" class="btn ph-new" data-act="phNew">${o.newLabel?"+ "+esc(o.newLabel):"+ New entry"}</button>`}<button type="button" class="btn primary ph-go" data-act="tmOpen" title="Open the Session Table (T)">Begin the session ❯</button></header>`}
 function vPrep(c){
   if(!isDM())return `<div class="empty">Session prep is only visible to the DM.</div>`;
   const t=U.prepTab==="plan"||U.prepTab==="scenes"?"board":(U.prepTab||"board");
@@ -2175,7 +2175,7 @@ function vPrep(c){
   const back=`<button type="button" class="btn ph-back" data-act="prepTab" data-v="board">‹ Prep Board</button>`;
   if(t==="board"){const n=boardN(),ng=nextGameText();
     const board=vPrepBoard(c);  // loads the session's drafts first, so the status line is current
-    return pageHead(esc(ng||"No game date set"),`Prep for Session ${n}`,{extra:sessPicker(n)+carryMenu(n)+`<span id="pp-state" class="scn-state" role="status" aria-live="polite">${esc(boardState())}</span>`,cls:"ph-c"})+board}
+    return pageHead(esc(ng||"No game date set"),`Prep for Session ${n}`,{extra:sessPicker(n)+carryMenu(n)+`<span id="pp-state" class="scn-state" role="status" aria-live="polite">${esc(boardState())}</span>`,cls:"ph-c",noNew:true})+board}
   const PREP_PAGES={notes:"Session notes",todos:"Prep to-dos",bestiary:"Bestiary",encounters:"Encounters",tables:"Roll tables",spotlight:"Spotlight",ideas:"Saved ideas"};
   return pageHead("Prep",PREP_PAGES[t]||"Prep",{extra:back})+`<div class="ph-page">`+(t==="notes"?toolsPanel():t==="todos"?vTodos():t==="bestiary"?vBestiary():t==="encounters"?vEncounters():t==="tables"?vTables():t==="ideas"?vBrainstorm():vSpotlight())+`</div>`;
 }
