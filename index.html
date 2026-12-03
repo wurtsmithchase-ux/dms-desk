@@ -3137,8 +3137,11 @@ function stFoeInfo(x){const ls=String(x.notes||"").split("\n").map(l=>plain(l).t
 
 /* The prep panels' sizes (Scenes, Clues, Locations and NPCs in a 2x2, the stacked Monsters / Magic Items / Handouts column beside them): two column and one row divider that drag. Saved on this device only ({cols:[3 fr], rows:[2 fr]}); none saved = all equal. */
 const ST_LAYOUT_KEY="desk.st.layout",ST_LAYOUT5_KEY="desk.st.layout5",ST_WIDE_KEY="desk.st.wide",ST_GAP=14;
-// "wide" = the rules rail and party column are hidden and the five panels (the last one stacking Monsters, Magic Items and Handouts) sit in one row (needs a screen 1500px or wider)
-function stWide(){try{return localStorage.getItem(ST_WIDE_KEY)==="1"&&innerWidth>=1500}catch(_){return false}}
+// the rules rail and party column hidden (the button in the header; screens 1100px or wider, where it shows)
+function stRailsOff(){try{return localStorage.getItem(ST_WIDE_KEY)==="1"&&innerWidth>=1100}catch(_){return false}}
+// "wide" = rails hidden and room for the five panels (the last one stacking Monsters, Magic Items and Handouts) to sit in one row (a screen 1500px or wider).
+// Narrower, hiding the rails keeps the usual 2x2 plus stack, just wider.
+function stWide(){return stRailsOff()&&innerWidth>=1500}
 function stWideSave(on){try{on?localStorage.setItem(ST_WIDE_KEY,"1"):localStorage.removeItem(ST_WIDE_KEY)}catch(_){}}
 function stLayout(wide){const nc=wide?5:3,nr=wide?1:2;try{const L=JSON.parse(localStorage.getItem(wide?ST_LAYOUT5_KEY:ST_LAYOUT_KEY)||"null"),ok=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(v=>typeof v==="number"&&isFinite(v)&&v>0);
   if(L&&ok(L.cols,nc)&&ok(L.rows,nr))return{cols:L.cols,rows:L.rows}}catch(_){}return{cols:Array(nc).fill(1),rows:Array(nr).fill(1)}}
@@ -3168,7 +3171,7 @@ document.addEventListener("keydown",e=>{const sp=TM&&e.target.closest&&e.target.
   e.preventDefault();const L=stLayout(stWide()),a=L[k],sum=a.reduce((x,y)=>x+y,0),step=sum*.03*dir,min=sum*.12;
   if(a[i]+step<min||a[i+1]-step<min)return;a[i]+=step;a[i+1]-=step;stLayoutSave(L,stWide());renderTable();document.querySelector(`#tablemode [data-split="${key}"]`)?.focus()});
 function renderSession(el){
-  const W=stWide(),c=cal(),plan=stPlan(),n=rcSession(),scenes=stScenes(plan);
+  const W=stWide(),H=stRailsOff(),c=cal(),plan=stPlan(),n=rcSession(),scenes=stScenes(plan);
   const doneN=scenes.filter(s=>s.done).length;
   // older scenes still have separate read-aloud / "if they" / when fields: fold them into the note text for display only
   const shown=scenes.map(s=>{const c={...s,ifs:(s.ifs||[]).map(k=>({...k}))};scnMerge(c);return c});
@@ -3184,7 +3187,7 @@ function renderSession(el){
     <div class="sx-time">${stMoon()}<span class="sx-dt"><b>${esc(fmtDate(c,c.today))}</b><span>${fmtMin(stMin??igMin())}</span></span>
       <button type="button" class="btn sm" data-act="stTime" data-n="10">+10 min</button><button type="button" class="btn sm" data-act="stTime" data-n="60">+1 hour</button><button type="button" class="btn sm" data-act="stShort" title="An hour passes and the rest goes in this session's notes">Short rest</button><button type="button" class="btn sm" data-act="stLong" title="Next day at 8 am, logged in this session's notes">Long rest</button><button type="button" class="btn sm" data-act="stUndo" ${ST.undo.length?"":"disabled"} title="Undo the last time change" aria-label="Undo the last time change">↶ Undo</button></div>
     ${music?`<div class="sx-music">${music}</div>`:""}
-    <button type="button" class="btn sx-wide" data-act="stWide" aria-pressed="${W}" title="${W?"Show":"Hide"} the rules and party columns" aria-label="${W?"Show":"Hide"} the rules and party columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M8 4v16"/></svg></button><button type="button" class="btn sx-eq" data-act="stEqual" ${stLayoutEqual(W)?"disabled":""} title="Make all the prep cards the same size" aria-label="Make all the prep cards the same size"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button><button type="button" class="btn sx-startb" data-act="stStart" aria-expanded="${!!ST.start}" aria-controls="sx-start">Start</button><button type="button" class="btn sx-prep" data-act="stPrepLib">Prep &amp; Library</button><button type="button" class="btn primary sx-end" data-act="stRecap">End session</button>
+    <button type="button" class="btn sx-wide" data-act="stWide" aria-pressed="${H}" title="${H?"Show":"Hide"} the rules and party columns" aria-label="${H?"Show":"Hide"} the rules and party columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M8 4v16"/></svg></button><button type="button" class="btn sx-eq" data-act="stEqual" ${stLayoutEqual(W)?"disabled":""} title="Make all the prep cards the same size" aria-label="Make all the prep cards the same size"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button><button type="button" class="btn sx-startb" data-act="stStart" aria-expanded="${!!ST.start}" aria-controls="sx-start">Start</button><button type="button" class="btn sx-prep" data-act="stPrepLib">Prep &amp; Library</button><button type="button" class="btn primary sx-end" data-act="stRecap">End session</button>
     ${ST.start?`<section id="sx-start" class="sx-start" role="dialog" aria-labelledby="sx-start-h"><div class="sx-sh2"><h2 id="sx-start-h">Start</h2><button type="button" class="sx-x" data-act="stStart" aria-label="Close Start">×</button></div>
       ${String(pd.opening||"").trim()?`<p>${esc(pd.opening.trim())}</p>`:`<p class="vempty">No opening written for this session yet.</p>`}
       <div class="sx-sacts"><button type="button" class="btn" data-act="stEdit" data-id="${sessId(pn)}" data-sec="opening">Edit on the Prep Board</button><button type="button" class="btn primary" data-act="stStart">Done</button></div></section>`:""}</header>`;
@@ -3251,7 +3254,7 @@ function renderSession(el){
       <div class="sx-tabs" role="group" aria-label="Pace">${["slow","normal","fast"].filter(k=>pace[k]).map(k=>`<button type="button" data-act="stPace" data-v="${k}" aria-pressed="${ST.pace===k}">${CAP(k)}</button>`).join("")}</div>
       <div id="sx-tr">${stTravelHtml()}</div>`}</section>
     </aside>`;
-  el.innerHTML=`${top}<div class="tm-body sx-body"><div class="sx-grid${W?" wide":""}">${W?"":col4+col1}${col2}</div></div>${stWindow(n)}`;el.hidden=false;
+  el.innerHTML=`${top}<div class="tm-body sx-body"><div class="sx-grid${H?" wide":""}">${H?"":col4+col1}${col2}</div></div>${stWindow(n)}`;el.hidden=false;
   el.querySelectorAll("[data-keep]").forEach(x=>{const v=keep[x.dataset.keep];if(v)x.scrollTop=v});const b=el.querySelector(".sx-body");if(b)b.scrollTop=bodyY;
   focusAfter(el,fsel);
   const win=el.querySelector(".sx-win");if(win&&!win.contains(document.activeElement)){win.setAttribute("tabindex","-1");win.focus({preventScroll:true})}
@@ -3320,7 +3323,7 @@ async function stAct2(a,t){const n=rcSession(),plan=stPlan();
   if(a==="stPrepLib"){closeTableMode();navGo("board");return}
   if(a==="stStart"){ST.start=!ST.start;renderTable();document.querySelector(ST.start?"#sx-start .btn.primary":"#tablemode .sx-startb")?.focus();return}
   if(a==="stEqual"){stLayoutSave(null,stWide());return renderTable()}
-  if(a==="stWide"){stWideSave(!stWide());renderTable();return}
+  if(a==="stWide"){stWideSave(!stRailsOff());renderTable();return}
   if(a==="stTool"){ST.tool=t.dataset.v;return renderTable()}
   if(a==="stQClear"){ST.q="";renderTable();document.getElementById("sx-q")?.focus();return}
   if(a==="stPin"){const{col,id}=t.dataset,i=ST.pins.findIndex(p=>p.col===col&&p.id===id);i>=0?ST.pins.splice(i,1):ST.pins.push({col,id});
