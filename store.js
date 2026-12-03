@@ -8,7 +8,8 @@
   const TOKEN_KEY="desk.token";
   const ACCOUNT_KEY="desk.account";
   const RENEW_EARLY=5*60*1000;
-  const RENEW_PAUSE=10*60*1000;
+  /* which sign-in the Desk already tried to renew on its own, so it never pops up twice for the same one */
+  const RENEW_TRIED_KEY="desk.renewTried";
   /* A stored sign-in this close to ending is treated as already over, so a request never starts with one about to lapse.
      It is much smaller than RENEW_EARLY: renewal is offered from 5 minutes out, and this is the last-moment cutoff. */
   const TOKEN_SLACK=30*1000;
@@ -33,10 +34,11 @@
     try{localStorage.removeItem(TOKEN_KEY)}catch(_){}}
   /* Google's sign-in for browser-only apps lasts about an hour and can't renew itself.
      The Desk renews it on the user's next tap instead (see "renewing sign-in" below). */
-  function tokenEndsSoon(){
+  function tokenEnd(){
     let exp=token?tokenExp:0;
     try{const t=JSON.parse(localStorage.getItem(TOKEN_KEY)||"null");if(t&&t.exp>exp)exp=t.exp}catch(_){}
-    return exp<Date.now()+RENEW_EARLY}
+    return exp}
+  const tokenEndsSoon=()=>tokenEnd()<Date.now()+RENEW_EARLY;
   /* the account's email, kept on this device only, so renewing skips Google's account picker */
   function account(){try{return localStorage.getItem(ACCOUNT_KEY)||""}catch(_){return""}}
   async function rememberAccount(){
@@ -96,6 +98,8 @@
     signIn,
     /* true when this device has signed in before and the sign-in ends within five minutes or already has */
     renewDue:()=>!!account()&&tokenEndsSoon(),
+    /* names the sign-in that is ending, so a renewal try can be counted once per sign-in */
+    renewKey:()=>account()+"|"+tokenEnd(),
     preload:()=>gisReady().catch(()=>{}),
     async find(){
       const q=encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);
@@ -317,19 +321,24 @@ body:has(#tablemode:not([hidden])) #ds-pill.ok{display:none}
   /* ---------- renewing sign-in ----------
      Browsers only let a sign-in popup open straight after a tap, so renewal waits for the next one.
      Google already knows the account, so the popup usually closes by itself. Taps on the sign-in
-     buttons are left alone because they sign in themselves. If renewal fails, it waits ten minutes
-     before trying again, and the "Sign in to save to Drive" notice still works. */
-  let renewing=false,renewAfter=0;
+     buttons are left alone because they sign in themselves. The Desk tries this only once for each
+     sign-in, and remembers that across reloads: if the popup is blocked, closed or needs typing,
+     taps stay quiet and the "Sign in to save to Drive" notice is the way to sign in again. */
+  let renewing=false,renewTriedMem="";
+  const renewTried=()=>{try{return localStorage.getItem(RENEW_TRIED_KEY)||renewTriedMem}catch(_){return renewTriedMem}};
+  const markRenewTried=k=>{renewTriedMem=k;try{localStorage.setItem(RENEW_TRIED_KEY,k)}catch(_){}};
   document.addEventListener("click",e=>{
-    if(!drive||typeof drive.renewDue!=="function"||renewing||st.conflict||!navigator.onLine||Date.now()<renewAfter)return;
+    if(!drive||typeof drive.renewDue!=="function"||renewing||st.conflict||!navigator.onLine)return;
     if(document.getElementById("ds-gate")||(e.target.closest&&e.target.closest("#ds-pill")))return;
     if(!drive.renewDue())return;
+    const key=drive.renewKey();
+    if(renewTried()===key)return;
+    markRenewTried(key);
     renewing=true;
     drive.signIn()
       .then(()=>{if(st.status==="signin"||st.dirty)sync()},err=>{
         console.warn("Desk couldn't renew the sign-in",err);
-        /* a blocked popup isn't a refusal, so the next tap may try again straight away */
-        if(!(err&&err.code==="blocked"))renewAfter=Date.now()+RENEW_PAUSE})
+        if(st.status!=="saving")setStatus(drive.hasToken()?st.status:"signin")})
       .finally(()=>{renewing=false})},true);
   window.addEventListener("online",()=>{if(drive&&drive.hasToken())sync()});
   window.addEventListener("beforeunload",e=>{if(st.dirty&&drive){saveNow();e.preventDefault();e.returnValue=""}});
