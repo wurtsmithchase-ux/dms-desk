@@ -1271,6 +1271,11 @@ header.top .clock{display:none!important}
 .pp-chip:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
 .pp-chip.on{background:var(--ok-soft);color:var(--ok);box-shadow:none}
 .pp-chip .ck{display:none;flex:none}.pp-chip.on .ck{display:block}
+.pp-played{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:600 14px var(--ui);cursor:pointer;white-space:nowrap}
+.pp-played:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.pp-played .ck{display:none;flex:none}.pp-played.on .ck{display:block}
+.pp-played.on{background:var(--ok-soft);color:var(--ok);box-shadow:none}
+.pp-played:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pp-cols{display:grid;grid-template-columns:var(--pp-cols,minmax(0,1.35fr) 14px minmax(0,1fr) 14px minmax(0,1fr));column-gap:0;row-gap:14px;align-items:start}
 .pp-c1,.pp-c2,.pp-c3{grid-row:1}.pp-c1{grid-column:1}.pp-c2{grid-column:3}.pp-c3{grid-column:5}
 .pp-split{position:relative;align-self:stretch;grid-row:1;touch-action:none;outline:none;cursor:col-resize}
@@ -2155,7 +2160,7 @@ function treasury(){
 
 /* ================= prep tab ================= */
 function recapNext(){return Math.max(0,...S.notes.filter(n=>n.category==="session").map(n=>n.session||0))+1}
-function nextSession(){return Math.max(0,...S.notes.filter(n=>n.category==="session").map(n=>n.session||0),...S.scenes.map(s=>num(s.session)||0))+1}
+function nextSession(){return Math.max(0,...sessList(),...S.notes.filter(n=>n.category==="session").map(n=>n.session||0),...S.scenes.map(s=>num(s.session)||0))+1}
 /* The design's page header for the DM's screens: a small italic line, the gilt title, search, + New entry and Begin the session.
    o.search replaces the search button (the Library uses its own box); o.extra adds buttons before + New entry. */
 function pageHead(sub,title,o={}){
@@ -2382,7 +2387,9 @@ function vPrepBoard(c){
   const T=Object.fromEntries(PREP_SECS);
   // Scenes: one compact growing row per scene, edited right here
   const pl=sessPlan(n);
-  const scenesAct=moreMenu([mi("planPlayed",pl.status==="played"?"Mark as planned":"Mark as played",`data-id="${pl.id}" ${pl.scenes.length?"":"disabled"}`),mi("copyR20","Copy for Roll20",`data-type="scenes" data-id="${pl.id}"`),...ppSortItems("scenes",SCN.d.length,[["az","Sort scenes A–Z"],["open","Unfinished scenes first"]])]);
+  const isPlayed=pl.status==="played";
+  const playedBtn=`<button type="button" class="pp-played${isPlayed?" on":""}" data-act="planPlayed" data-id="${pl.id}" aria-pressed="${isPlayed}" title="${isPlayed?"Played. Click to mark it as not played":"Mark this session as played"}">${PP_ICO.check("ck",13)}${isPlayed?"Played":"Mark as played"}</button>`;
+  const scenesAct=moreMenu([mi("planPlayed",isPlayed?"Mark as not played":"Mark as played",`data-id="${pl.id}"`),mi("copyR20","Copy for Roll20",`data-type="scenes" data-id="${pl.id}"`),...ppSortItems("scenes",SCN.d.length,[["az","Sort scenes A–Z"],["open","Unfinished scenes first"]])]);
   const scenesBody=scnCards();
   const clues=d.clues.map((k,i)=>`<div class="pp-row"><input type="checkbox" data-pp="found" data-i="${i}" ${k.found?"checked":""} aria-label="Clue ${i+1} revealed" title="Revealed to the players">${ppArea("pp-clue-"+i,`data-pp="clue" data-i="${i}"`,k.t,"Clue","Secret or clue "+(i+1))}${ppGrip("clues",i,d.clues.length,k.t||"clue "+(i+1))}${ppX("ppClueDel",`data-i="${i}"`,"Remove clue "+(i+1))}</div>`).join("");
   const locs=d.locations.map((l,i)=>`<div class="pp-loc"><div class="pp-lh"><input id="pp-ln-${i}" class="pp-in pp-lname" data-pp="ln" data-i="${i}" value="${esc(l.name)}" placeholder="Location" aria-label="Location ${i+1} name" autocomplete="off">${ppGrip("locations",i,d.locations.length,l.name||"location "+(i+1))}${ppX("ppLocDel",`data-i="${i}"`,"Remove "+(l.name||"location "+(i+1)))}</div>
@@ -2397,7 +2404,7 @@ function vPrepBoard(c){
     +sec("monsters",T.monsters,prepPicker("monsters"),{count:cnt("monsters"),act:ppSortMenu("monsters",cnt("monsters"),[["az","A–Z"],["cr","CR low to high"]])})
     +sec("items",T.items,prepPicker("magic"),{count:cnt("magic"),act:ppSortMenu("magic",cnt("magic"),[["az","A–Z"]])})
     +sec("handouts",T.handouts,prepPicker("handouts"),{count:cnt("handouts"),act:ppSortMenu("handouts",cnt("handouts"),[["az","A–Z"]])});
-  const strip=`<div class="pp-strip" role="group" aria-label="Prep progress"><span class="pp-prog" id="pp-count" role="status" aria-live="polite">${done} of ${PREP_KEYS.length} ready</span>${PREP_KEYS.map(k=>`<button type="button" class="pp-chip${d.checked[k]?" on":""}" data-act="ppJump" data-k="${k}" aria-label="Go to ${esc(T[k])}${d.checked[k]?", ready":""}">${PP_ICO.check("ck",12)}${esc(PP_SHORT[k])}</button>`).join("")}</div>`;
+  const strip=`<div class="pp-strip" role="group" aria-label="Prep progress"><span class="pp-prog" id="pp-count" role="status" aria-live="polite">${done} of ${PREP_KEYS.length} ready</span>${PREP_KEYS.map(k=>`<button type="button" class="pp-chip${d.checked[k]?" on":""}" data-act="ppJump" data-k="${k}" aria-label="Go to ${esc(T[k])}${d.checked[k]?", ready":""}">${PP_ICO.check("ck",12)}${esc(PP_SHORT[k])}</button>`).join("")}${playedBtn}</div>`;
   const split=i=>`<div class="pp-split" data-ppsplit="${i}" role="separator" aria-orientation="vertical" aria-label="Resize columns" title="Drag to resize · double-click to reset" tabindex="0"></div>`;
   return `<div class="pp-wrap">${strip}<div class="pp-cols" style="--pp-cols:${ppColsCss(ppCols())}"><div class="pp-col pp-c1">${col1}</div>${split(0)}<div class="pp-col pp-c2">${col2}</div>${split(1)}<div class="pp-col pp-c3">${col3}</div></div></div>`;
 }
@@ -2521,9 +2528,9 @@ document.addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||t.datas
    Edits go to a draft (SCN.d) and save on their own about a second after typing stops. */
 const sessId=n=>"sess"+n,sessNum=id=>num(String(id).replace(/^sess/,""));
 const scnSort=(a,b)=>(num(a.order)||0)-(num(b.order)||0)||(a.updated||0)-(b.updated||0);
-const sessList=()=>[...new Set(S.scenes.map(s=>num(s.session)||0).filter(n=>n>0))].sort((a,b)=>a-b);
+const sessList=()=>[...new Set([...S.scenes.map(s=>num(s.session)||0),...S.preps.filter(r=>r.played).map(r=>num(r.session)||num(String(r.id).slice(4)))].filter(n=>n>0))].sort((a,b)=>a-b);
 function sessPlan(n){const L=S.scenes.filter(s=>num(s.session)===n).sort(scnSort);
-  return {id:sessId(n),session:n,title:`Session ${n}`,status:L.length&&L.every(s=>s.played)?"played":"planned",
+  return {id:sessId(n),session:n,title:`Session ${n}`,status:(prepStored(n)||{}).played||L.length&&L.every(s=>s.played)?"played":"planned",
     scenes:L.map(s=>({...s,clues:s.clues||[],ifs:s.ifs||[],who:s.who||[]})),updated:L.length+"|"+L.map(s=>s.id+(s.updated||0)).join(",")}}
 // the next session to run: the lowest-numbered session that isn't marked played
 const thNext=()=>{const n=sessList().find(k=>sessPlan(k).status!=="played");return n?sessPlan(n):null};
@@ -5067,7 +5074,10 @@ document.addEventListener("click",async e=>{
     case"imgClear":{const k=t.dataset.k;document.getElementById("f-"+k).value="";document.getElementById("imgp-"+k).innerHTML=assets?`<label class="btn sm">Upload image<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="${k}" hidden></label>`:"";break}
     case"newRel":openForm("links",null,{a:t.dataset.id,kind:"ally",dmOnly:true});break;
     case"newPlan":goBoard(nextSession());break;
-    case"planPlayed":{const pid=t.dataset.id,on=sessPlan(sessNum(pid)).status!=="played";stScenePatch(pid,sc=>sc.forEach(s=>{s.played=on}));break}
+    case"planPlayed":{const pid=t.dataset.id,n=sessNum(pid),on=sessPlan(n).status!=="played";
+      // every scene and the session's own record, so a session with no scenes can be marked too
+      if(sessPlan(n).scenes.length)await stScenePatch(pid,sc=>sc.forEach(s=>{s.played=on}));
+      if(await prepPatch(n,d=>{d.played=on}))toast(on?`Session ${n} marked as played`:`Session ${n} marked as not played`);render();break}
     case"ppCarry":carryOver(num(t.dataset.from),num(t.dataset.to));break;
     case"ppJump":case"ppReady":case"ppFold":case"ppClueAdd":case"ppClueDel":case"ppLocAdd":case"ppLocDel":case"ppDescAdd":case"ppDescDel":case"ppPick":case"ppPickDel":case"ppPickNew":case"ppSort":prepAct(a,t);break;
     case"scnAdd":case"scnDel":scnAct(a,t);break;
