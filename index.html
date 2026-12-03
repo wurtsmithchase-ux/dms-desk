@@ -1315,10 +1315,15 @@ header.top .clock{display:none!important}
 .pp-row input[type=checkbox]{flex:none;width:18px;height:18px;margin:8px 4px 0 2px;accent-color:var(--accent)}
 .pp-row:has(input:checked) .pp-in{color:var(--muted);text-decoration:line-through}
 .pp-x,.pp-mv{flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:3px;height:28px;border:0;border-radius:var(--r);background:none;color:var(--muted);cursor:pointer;font:500 13px var(--ui);white-space:nowrap}
-.pp-x{width:28px;font-size:18px;line-height:1;opacity:.65}
+/* like the drag handle, the remove button takes no room: it floats in the gap just right of the row and shows on hover or focus */
+.pp-x{position:absolute;right:-13px;top:4px;width:12px;height:26px;margin:0;padding:0;font-size:16px;line-height:1;opacity:0}
+.pp-pr .pp-x{top:50%;transform:translateY(-50%)}
+:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):hover>.pp-x,:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):focus-within>.pp-x,.pp-x:focus-visible{opacity:.65}
+@media(hover:none){.pp-x{opacity:.5}}
+:is(.pp-row,.pp-pr,.pp-ld,.pp-lh)>.pp-x:is(:hover,.armed){opacity:1}
 .pp-x:hover,.pp-mv:hover{background:var(--surface2);color:var(--ink);opacity:1}
 .pp-mv{padding:0 7px}
-.pp-x.armed{width:auto;padding:0 8px;background:var(--blood);color:var(--surface);opacity:1;font-size:13px}
+.pp-x.armed{right:0;width:auto;padding:0 8px;z-index:1;background:var(--blood);color:var(--surface);opacity:1;font-size:13px}
 .pp-add{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;margin-top:6px;padding:0 10px;border:1px dashed var(--line);border-radius:var(--r);background:transparent;color:var(--muted);cursor:pointer;font:500 14px var(--ui);text-align:left}
 .pp-add:hover{border-color:var(--accent);color:var(--ink)}
 .pp-add.sm{width:auto;min-height:28px;margin:2px 0 0 14px;font-size:13px}
@@ -1354,7 +1359,6 @@ header.top .clock{display:none!important}
 .pp-pr{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
 .pp-pr:first-child{border-top:0}
 .pp-pr .pp-ob{flex:1 1 auto}
-.pp-pr .pp-x{margin-top:0}
 /* the drag handle takes no room in the row: it floats in the gap just left of it and shows on hover or focus */
 :is(.pp-row,.pp-pr,.pp-ld,.pp-lh){position:relative}
 .pp-grip{position:absolute;left:-13px;top:4px;display:inline-flex;align-items:center;justify-content:center;width:12px;height:26px;margin:0;padding:0;border:0;border-radius:var(--r);background:none;color:var(--muted);cursor:grab;touch-action:none;opacity:0}
