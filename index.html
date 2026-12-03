@@ -1311,7 +1311,10 @@ header.top .clock{display:none!important}
 .pp-row{display:flex;align-items:flex-start;gap:6px;min-height:36px;border-top:1px solid var(--line);padding:1px 0}
 .pp-row:first-child{border-top:0}
 .pp-row>.pp-in,.pp-row>.pp-ob{flex:1 1 auto;min-width:0}
-.pp-i{flex:none;width:18px;padding-top:8px;text-align:right;font:500 13px var(--ui);color:var(--muted)}
+/* the scene number takes no room either: it sits in the left gap, where the drag handle replaces it on hover or focus */
+.pp-i{position:absolute;left:-14px;top:12px;width:13px;text-align:center;font:500 12px/1 var(--ui);color:var(--muted);pointer-events:none}
+.pp-row:is(:hover,:focus-within,.dragging)>.pp-i{opacity:0}
+@media(hover:none){.pp-i{display:none}}
 .pp-row input[type=checkbox]{flex:none;width:18px;height:18px;margin:8px 4px 0 2px;accent-color:var(--accent)}
 .pp-row:has(input:checked) .pp-in{color:var(--muted);text-decoration:line-through}
 .pp-x,.pp-mv{flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:3px;height:28px;border:0;border-radius:var(--r);background:none;color:var(--muted);cursor:pointer;font:500 13px var(--ui);white-space:nowrap}
