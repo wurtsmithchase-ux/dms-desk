@@ -2187,8 +2187,9 @@ function vPrep(c){
    Edits go to a draft (PREP.d) and save about a second after typing stops, like the scene editor. A save that fails is kept on this device and retried. */
 // the session the board is showing: the one picked in the header, else the next one to run
 const boardN=()=>{if(!U.prepSess&&U.prepLatest&&BOOT.ready){U.prepLatest=false;U.prepSess=latestPrep()}if(U.prepSess)return U.prepSess;const p=thNext();return p?p.session:nextSession()};
-// the highest-numbered session with scenes or a Prep Board record: where the desk opens
-const latestPrep=()=>Math.max(0,...sessList(),...S.preps.map(r=>num(r.session)||num(String(r.id).slice(4))))||null;
+// where the desk opens: the highest-numbered session with scenes or a Prep Board record, or once that one is played, the next session to plan
+const latestPrep=()=>{const n=Math.max(0,...sessList(),...S.preps.map(r=>num(r.session)||num(String(r.id).slice(4))));
+  return !n?null:sessPlan(n).status==="played"?Math.max(n+1,nextSession()):n};
 function sessPicker(n){
   const list=[...new Set([...sessList(),n])].sort((a,b)=>b-a);
   return `<select class="scn-in ph-sess" id="scn-plan" aria-label="Session">${list.map(k=>`<option value="${k}" ${k===n?"selected":""}>Session ${k}${sessPlan(k).status==="played"?" (played)":""}</option>`).join("")}<option value="new">+ Plan session ${nextSession()}</option></select>`}
