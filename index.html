@@ -1751,6 +1751,57 @@ select.search:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px
 @media (min-width:1101px){
   body.docked .scrim{padding-left:424px}
 }
+/* ===== 14-inch laptops (about 1280–1500 px wide, 650–900 px tall) ===== */
+/* Session Table: below 1500 px the three columns used to collapse into one long scrolling page.
+   From 1100 px it keeps a dashboard instead: party above rules in a narrow left rail, tonight's prep filling the rest. */
+@media (min-width:1100px) and (max-width:1499px){
+  .sx-grid{grid-template-columns:250px minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr);height:100%;gap:12px;padding:12px 16px}
+  .sx-col{overflow-y:auto}
+  .sx-grid>.sx-c1{grid-column:1;grid-row:1}
+  .sx-grid>aside.sx-col{grid-column:1;grid-row:2}
+  .sx-pgrid{order:0;display:grid;gap:0;grid-column:2;grid-row:1/-1}
+  .sx-grid.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .sx-grid.wide>.sx-pgrid{grid-column:1;grid-row:1}
+  .sx-split{display:block}.sx-top .sx-eq,.sx-top .sx-wide{display:inline-flex}
+  .sx-pan{max-height:none;padding:10px 12px}
+  .sx-top{grid-template-columns:auto minmax(140px,220px) minmax(0,1fr) repeat(4,auto);column-gap:8px;row-gap:6px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}
+  .sx-top .btn{font-size:14px;padding:0 10px;min-height:36px}
+  .sx-top .sx-eq{width:36px}
+  .sx-top{grid-template-columns:auto minmax(120px,180px) minmax(0,1fr) repeat(5,auto)}
+  .sx-camp{font-size:18px}.sx-dt b{font-size:14px}.sx-dt span{font-size:13px}
+  .sx-time{gap:5px}.sx-time .btn{padding:0 7px;font-size:13px}
+}
+/* Session Table up to 1919 px: every header button stays on the top row (End session used to drop onto a row of its own), and panel titles stay on one line */
+@media (min-width:1100px) and (max-width:1799px){.sx-top{grid-template-columns:auto minmax(120px,230px) minmax(0,1fr) repeat(5,auto)}}
+@media (min-width:1100px) and (max-width:1499px){.sx-top{grid-template-columns:auto minmax(120px,180px) minmax(0,1fr) repeat(5,auto)}}
+@media (min-width:1100px) and (max-width:1919px){
+  .sx-sh2 h2{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .sx-sh2>span{flex:none;white-space:nowrap}
+}
+/* Page headers: title, search and buttons stay on one line instead of wrapping "Begin the session" underneath */
+@media (min-width:1101px) and (max-width:1599px){
+  .ph{gap:10px;margin-bottom:14px}
+  .ph-t{flex:0 1 auto}
+  .ph-h{font-size:26px}.ph-sub{font-size:14px}
+  .ph-search,.ph .lib-q{flex:1 1 200px;max-width:320px;min-height:38px}
+  .ph .btn{min-height:38px;font-size:15px;padding-inline:12px}
+  .ph-go{font-size:15px!important;padding:0 12px}
+  .ph-c .ph-search{flex:1 1 180px;max-width:260px}
+  .ph-c .scn-state{flex:0 1 auto}
+  .ph-page{padding:18px 20px}
+  :root[data-skin="wood"] body:not(.player) #app{padding-block:18px 30px}
+}
+/* Prep Board: section titles stay on one line in the narrower columns */
+@container (max-width:1150px){.pp-t{font-size:15px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp-fold{gap:6px;padding:0 4px;min-width:0}.pp-sh{gap:2px;padding-right:6px}}
+/* Side menu on a short screen: tighter rows, so most or all of it fits without scrolling */
+@media (min-width:1101px) and (max-height:960px){
+  :root[data-skin="wood"] nav.tabs{gap:1px;padding:10px 8px}
+  :root[data-skin="wood"] nav.tabs a,:root[data-skin="wood"] .nav-sess{min-height:33px;font-size:16px;gap:10px}
+  :root[data-skin="wood"] .nav-sess{margin:2px 0 4px}
+  :root[data-skin="wood"] .nav-h{padding:8px 12px 2px;font-size:14px}
+  :root[data-skin="wood"] .nav-brand{font-size:20px}
+  .nav-top{min-height:34px;padding-bottom:2px}
+}
 </style>
 
 <header class="top">
