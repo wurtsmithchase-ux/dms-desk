@@ -1271,6 +1271,11 @@ header.top .clock{display:none!important}
 .pp-chip:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
 .pp-chip.on{background:var(--ok-soft);color:var(--ok);box-shadow:none}
 .pp-chip .ck{display:none;flex:none}.pp-chip.on .ck{display:block}
+.pp-played{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:600 14px var(--ui);cursor:pointer;white-space:nowrap}
+.pp-played:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.pp-played .ck{display:none;flex:none}.pp-played.on .ck{display:block}
+.pp-played.on{background:var(--ok-soft);color:var(--ok);box-shadow:none}
+.pp-played:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pp-cols{display:grid;grid-template-columns:var(--pp-cols,minmax(0,1.35fr) 14px minmax(0,1fr) 14px minmax(0,1fr));column-gap:0;row-gap:14px;align-items:start}
 .pp-c1,.pp-c2,.pp-c3{grid-row:1}.pp-c1{grid-column:1}.pp-c2{grid-column:3}.pp-c3{grid-column:5}
 .pp-split{position:relative;align-self:stretch;grid-row:1;touch-action:none;outline:none;cursor:col-resize}
@@ -1310,10 +1315,15 @@ header.top .clock{display:none!important}
 .pp-row input[type=checkbox]{flex:none;width:18px;height:18px;margin:8px 4px 0 2px;accent-color:var(--accent)}
 .pp-row:has(input:checked) .pp-in{color:var(--muted);text-decoration:line-through}
 .pp-x,.pp-mv{flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:3px;height:28px;border:0;border-radius:var(--r);background:none;color:var(--muted);cursor:pointer;font:500 13px var(--ui);white-space:nowrap}
-.pp-x{width:28px;font-size:18px;line-height:1;opacity:.65}
+/* like the drag handle, the remove button takes no room: it floats in the gap just right of the row and shows on hover or focus */
+.pp-x{position:absolute;right:-13px;top:4px;width:12px;height:26px;margin:0;padding:0;font-size:16px;line-height:1;opacity:0}
+.pp-pr .pp-x{top:50%;transform:translateY(-50%)}
+:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):hover>.pp-x,:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):focus-within>.pp-x,.pp-x:focus-visible{opacity:.65}
+@media(hover:none){.pp-x{opacity:.5}}
+:is(.pp-row,.pp-pr,.pp-ld,.pp-lh)>.pp-x:is(:hover,.armed){opacity:1}
 .pp-x:hover,.pp-mv:hover{background:var(--surface2);color:var(--ink);opacity:1}
 .pp-mv{padding:0 7px}
-.pp-x.armed{width:auto;padding:0 8px;background:var(--blood);color:var(--surface);opacity:1;font-size:13px}
+.pp-x.armed{right:0;width:auto;padding:0 8px;z-index:1;background:var(--blood);color:var(--surface);opacity:1;font-size:13px}
 .pp-add{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;margin-top:6px;padding:0 10px;border:1px dashed var(--line);border-radius:var(--r);background:transparent;color:var(--muted);cursor:pointer;font:500 14px var(--ui);text-align:left}
 .pp-add:hover{border-color:var(--accent);color:var(--ink)}
 .pp-add.sm{width:auto;min-height:28px;margin:2px 0 0 14px;font-size:13px}
@@ -1349,13 +1359,14 @@ header.top .clock{display:none!important}
 .pp-pr{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}
 .pp-pr:first-child{border-top:0}
 .pp-pr .pp-ob{flex:1 1 auto}
-.pp-pr .pp-x{margin-top:0}
-.pp-grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:28px;margin-top:3px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--muted);cursor:grab;touch-action:none;opacity:.3}
-.pp-pr .pp-grip{margin-top:0}
-.pp-grip:hover,.pp-grip:focus-visible,:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):hover>.pp-grip,:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):focus-within>.pp-grip,.pp-item:hover .pp-ld:first-child>.pp-grip,.pp-item:focus-within .pp-ld:first-child>.pp-grip{opacity:1}
+/* the drag handle takes no room in the row: it floats in the gap just left of it and shows on hover or focus */
+:is(.pp-row,.pp-pr,.pp-ld,.pp-lh){position:relative}
+.pp-grip{position:absolute;left:-13px;top:4px;display:inline-flex;align-items:center;justify-content:center;width:12px;height:26px;margin:0;padding:0;border:0;border-radius:var(--r);background:none;color:var(--muted);cursor:grab;touch-action:none;opacity:0}
+.pp-pr .pp-grip{top:50%;transform:translateY(-50%)}
+.pp-row.dragging>.pp-grip,.pp-grip:hover,.pp-grip:focus-visible,:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):hover>.pp-grip,:is(.pp-row,.pp-pr,.pp-ld,.pp-lh):focus-within>.pp-grip,.pp-item:hover .pp-ld:first-child>.pp-grip,.pp-item:focus-within .pp-ld:first-child>.pp-grip{opacity:1}
 .pp-grip:hover{background:var(--surface2);color:var(--ink)}
 .pp-grip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-@media(hover:none){.pp-grip{opacity:.7}}
+@media(hover:none){.pp-grip{opacity:.6}}
 .dragging{opacity:.4}
 .pp-drop-before{box-shadow:0 -2px 0 0 var(--accent)}
 .pp-drop-after{box-shadow:0 2px 0 0 var(--accent)}
@@ -2155,14 +2166,14 @@ function treasury(){
 
 /* ================= prep tab ================= */
 function recapNext(){return Math.max(0,...S.notes.filter(n=>n.category==="session").map(n=>n.session||0))+1}
-function nextSession(){return Math.max(0,...S.notes.filter(n=>n.category==="session").map(n=>n.session||0),...S.scenes.map(s=>num(s.session)||0))+1}
+function nextSession(){return Math.max(0,...sessList(),...S.notes.filter(n=>n.category==="session").map(n=>n.session||0),...S.scenes.map(s=>num(s.session)||0))+1}
 /* The design's page header for the DM's screens: a small italic line, the gilt title, search, + New entry and Begin the session.
-   o.search replaces the search button (the Library uses its own box); o.extra adds buttons before + New entry. */
+   o.search replaces the search button (the Library uses its own box); o.extra adds buttons before + New entry; o.noNew leaves that button out. */
 function pageHead(sub,title,o={}){
   if(!isDM())return `<div class="bar"><h2>${title}</h2>${o.search||""}</div>`;
   return `<header class="ph${o.cls?" "+o.cls:""}"><div class="ph-t">${sub?`<span class="ph-sub">${sub}</span>`:""}<h2 class="ph-h">${title}</h2></div>
     ${o.search||`<button type="button" class="ph-search" data-act="gsearch" aria-label="Search every entry">${navIco("search")}<span>Search every entry</span><kbd>/</kbd></button>`}
-    ${o.extra||""}<button type="button" class="btn ph-new" data-act="phNew">${o.newLabel?"+ "+esc(o.newLabel):"+ New entry"}</button><button type="button" class="btn primary ph-go" data-act="tmOpen" title="Open the Session Table (T)">Begin the session ❯</button></header>`}
+    ${o.extra||""}${o.noNew?"":`<button type="button" class="btn ph-new" data-act="phNew">${o.newLabel?"+ "+esc(o.newLabel):"+ New entry"}</button>`}<button type="button" class="btn primary ph-go" data-act="tmOpen" title="Open the Session Table (T)">Begin the session ❯</button></header>`}
 function vPrep(c){
   if(!isDM())return `<div class="empty">Session prep is only visible to the DM.</div>`;
   const t=U.prepTab==="plan"||U.prepTab==="scenes"?"board":(U.prepTab||"board");
@@ -2170,7 +2181,7 @@ function vPrep(c){
   const back=`<button type="button" class="btn ph-back" data-act="prepTab" data-v="board">‹ Prep Board</button>`;
   if(t==="board"){const n=boardN(),ng=nextGameText();
     const board=vPrepBoard(c);  // loads the session's drafts first, so the status line is current
-    return pageHead(esc(ng||"No game date set"),`Prep for Session ${n}`,{extra:sessPicker(n)+carryMenu(n)+`<span id="pp-state" class="scn-state" role="status" aria-live="polite">${esc(boardState())}</span>`,cls:"ph-c"})+board}
+    return pageHead(esc(ng||"No game date set"),`Prep for Session ${n}`,{extra:sessPicker(n)+carryMenu(n)+`<span id="pp-state" class="scn-state" role="status" aria-live="polite">${esc(boardState())}</span>`,cls:"ph-c",noNew:true})+board}
   const PREP_PAGES={notes:"Session notes",todos:"Prep to-dos",bestiary:"Bestiary",encounters:"Encounters",tables:"Roll tables",spotlight:"Spotlight",ideas:"Saved ideas"};
   return pageHead("Prep",PREP_PAGES[t]||"Prep",{extra:back})+`<div class="ph-page">`+(t==="notes"?toolsPanel():t==="todos"?vTodos():t==="bestiary"?vBestiary():t==="encounters"?vEncounters():t==="tables"?vTables():t==="ideas"?vBrainstorm():vSpotlight())+`</div>`;
 }
@@ -2181,7 +2192,10 @@ function vPrep(c){
    NPCs and monsters are ids of the entries themselves, so renaming one shows everywhere.
    Edits go to a draft (PREP.d) and save about a second after typing stops, like the scene editor. A save that fails is kept on this device and retried. */
 // the session the board is showing: the one picked in the header, else the next one to run
-const boardN=()=>{if(U.prepSess)return U.prepSess;const p=thNext();return p?p.session:nextSession()};
+const boardN=()=>{if(!U.prepSess&&U.prepLatest&&BOOT.ready){U.prepLatest=false;U.prepSess=latestPrep()}if(U.prepSess)return U.prepSess;const p=thNext();return p?p.session:nextSession()};
+// where the desk opens: the highest-numbered session with scenes or a Prep Board record, or once that one is played, the next session to plan
+const latestPrep=()=>{const n=Math.max(0,...sessList(),...S.preps.map(r=>num(r.session)||num(String(r.id).slice(4))));
+  return !n?null:sessPlan(n).status==="played"?Math.max(n+1,nextSession()):n};
 function sessPicker(n){
   const list=[...new Set([...sessList(),n])].sort((a,b)=>b-a);
   return `<select class="scn-in ph-sess" id="scn-plan" aria-label="Session">${list.map(k=>`<option value="${k}" ${k===n?"selected":""}>Session ${k}${sessPlan(k).status==="played"?" (played)":""}</option>`).join("")}<option value="new">+ Plan session ${nextSession()}</option></select>`}
@@ -2337,7 +2351,7 @@ const PP_COLS_KEY="desk.pp.cols",PP_COLS_DEF=[1.35,1,1],PP_SPLIT_W=14,PP_COL_MIN
 function ppCols(){try{const a=JSON.parse(localStorage.getItem(PP_COLS_KEY)||"null");if(Array.isArray(a)&&a.length===3&&a.every(v=>typeof v==="number"&&isFinite(v)&&v>0))return a}catch(_){}return PP_COLS_DEF.slice()}
 function ppColsSave(a){try{a?localStorage.setItem(PP_COLS_KEY,JSON.stringify(a)):localStorage.removeItem(PP_COLS_KEY)}catch(_){}}
 const ppColsCss=a=>a.map(f=>`minmax(0,${+f.toFixed(4)}fr)`).join(` ${PP_SPLIT_W}px `);
-const ppGrip=(l,i,n,name)=>`<button type="button" class="pp-grip" data-ppl="${esc(l)}" data-i="${i}" aria-label="${esc(`Move ${name}, ${i+1} of ${n}`)}" title="Drag to reorder"><svg width="12" height="16" viewBox="0 0 12 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="3" r="1.4"/><circle cx="8.5" cy="3" r="1.4"/><circle cx="3.5" cy="8" r="1.4"/><circle cx="8.5" cy="8" r="1.4"/><circle cx="3.5" cy="13" r="1.4"/><circle cx="8.5" cy="13" r="1.4"/></svg></button>`;
+const ppGrip=(l,i,n,name)=>`<button type="button" class="pp-grip" data-ppl="${esc(l)}" data-i="${i}" aria-label="${esc(`Move ${name}, ${i+1} of ${n}`)}" title="Drag to reorder"><svg width="9" height="16" viewBox="0 0 9 16" fill="currentColor" aria-hidden="true"><circle cx="2" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="2" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg></button>`;
 const ppSortItems=(l,n,by)=>by.map(([b,t])=>mi("ppSort",t,`data-ppl="${l}" data-by="${b}" ${n<2?"disabled":""}`));
 const ppSortMenu=(l,n,by)=>moreMenu(ppSortItems(l,n,by),{label:"⇅",title:"Sort "+PP_SHORT[l]});
 // Important NPCs: archetype and connection as a short list under the name (spans, since a list can't sit inside a button)
@@ -2380,7 +2394,8 @@ function vPrepBoard(c){
   const T=Object.fromEntries(PREP_SECS);
   // Scenes: one compact growing row per scene, edited right here
   const pl=sessPlan(n);
-  const scenesAct=moreMenu([mi("planPlayed",pl.status==="played"?"Mark as planned":"Mark as played",`data-id="${pl.id}" ${pl.scenes.length?"":"disabled"}`),mi("copyR20","Copy for Roll20",`data-type="scenes" data-id="${pl.id}"`),...ppSortItems("scenes",SCN.d.length,[["az","Sort scenes A–Z"],["open","Unfinished scenes first"]])]);
+  const isPlayed=pl.status==="played";
+  const playedBtn=`<button type="button" class="pp-played${isPlayed?" on":""}" data-act="planPlayed" data-id="${pl.id}" aria-pressed="${isPlayed}" title="${isPlayed?"Played. Click to mark it as not played":"Mark this session as played"}">${PP_ICO.check("ck",13)}${isPlayed?"Played":"Mark as played"}</button>`;
   const scenesBody=scnCards();
   const clues=d.clues.map((k,i)=>`<div class="pp-row"><input type="checkbox" data-pp="found" data-i="${i}" ${k.found?"checked":""} aria-label="Clue ${i+1} revealed" title="Revealed to the players">${ppArea("pp-clue-"+i,`data-pp="clue" data-i="${i}"`,k.t,"Clue","Secret or clue "+(i+1))}${ppGrip("clues",i,d.clues.length,k.t||"clue "+(i+1))}${ppX("ppClueDel",`data-i="${i}"`,"Remove clue "+(i+1))}</div>`).join("");
   const locs=d.locations.map((l,i)=>`<div class="pp-loc"><div class="pp-lh"><input id="pp-ln-${i}" class="pp-in pp-lname" data-pp="ln" data-i="${i}" value="${esc(l.name)}" placeholder="Location" aria-label="Location ${i+1} name" autocomplete="off">${ppGrip("locations",i,d.locations.length,l.name||"location "+(i+1))}${ppX("ppLocDel",`data-i="${i}"`,"Remove "+(l.name||"location "+(i+1)))}</div>
@@ -2388,14 +2403,14 @@ function vPrepBoard(c){
       ${ppAdd("ppDescAdd","Descriptor",`data-i="${i}"`,"sm")}</div>`).join("");
   const cnt=k=>PREP.d[k].length;
   const col1=sec("opening",T.opening,ppArea("pp-opening",`data-pp="opening"`,d.opening,"Opening","Opening scene","pp-open").replace('rows="1"','rows="2"'))
-    +sec("scenes",T.scenes,scenesBody,{count:SCN.d.length,act:scenesAct});
+    +sec("scenes",T.scenes,scenesBody,{count:SCN.d.length});
   const col2=sec("clues",T.clues,`<div data-pplist="clues">${clues}</div>${ppAdd("ppClueAdd","Add clue")}`,{count:ppFound(d),act:ppSortMenu("clues",d.clues.length,[["open","Unrevealed first"],["az","A–Z"]])})
     +sec("locations",T.locations,`<div data-pplist="locations">${locs}</div>${ppAdd("ppLocAdd","Add location")}`,{count:d.locations.length,act:ppSortMenu("locations",d.locations.length,[["az","A–Z"]])});
   const col3=sec("npcs",T.npcs,prepPicker("npcs"),{count:cnt("npcs"),act:ppSortMenu("npcs",cnt("npcs"),[["az","A–Z"]])})
     +sec("monsters",T.monsters,prepPicker("monsters"),{count:cnt("monsters"),act:ppSortMenu("monsters",cnt("monsters"),[["az","A–Z"],["cr","CR low to high"]])})
     +sec("items",T.items,prepPicker("magic"),{count:cnt("magic"),act:ppSortMenu("magic",cnt("magic"),[["az","A–Z"]])})
     +sec("handouts",T.handouts,prepPicker("handouts"),{count:cnt("handouts"),act:ppSortMenu("handouts",cnt("handouts"),[["az","A–Z"]])});
-  const strip=`<div class="pp-strip" role="group" aria-label="Prep progress"><span class="pp-prog" id="pp-count" role="status" aria-live="polite">${done} of ${PREP_KEYS.length} ready</span>${PREP_KEYS.map(k=>`<button type="button" class="pp-chip${d.checked[k]?" on":""}" data-act="ppJump" data-k="${k}" aria-label="Go to ${esc(T[k])}${d.checked[k]?", ready":""}">${PP_ICO.check("ck",12)}${esc(PP_SHORT[k])}</button>`).join("")}</div>`;
+  const strip=`<div class="pp-strip" role="group" aria-label="Prep progress"><span class="pp-prog" id="pp-count" role="status" aria-live="polite">${done} of ${PREP_KEYS.length} ready</span>${PREP_KEYS.map(k=>`<button type="button" class="pp-chip${d.checked[k]?" on":""}" data-act="ppJump" data-k="${k}" aria-label="Go to ${esc(T[k])}${d.checked[k]?", ready":""}">${PP_ICO.check("ck",12)}${esc(PP_SHORT[k])}</button>`).join("")}${playedBtn}</div>`;
   const split=i=>`<div class="pp-split" data-ppsplit="${i}" role="separator" aria-orientation="vertical" aria-label="Resize columns" title="Drag to resize · double-click to reset" tabindex="0"></div>`;
   return `<div class="pp-wrap">${strip}<div class="pp-cols" style="--pp-cols:${ppColsCss(ppCols())}"><div class="pp-col pp-c1">${col1}</div>${split(0)}<div class="pp-col pp-c2">${col2}</div>${split(1)}<div class="pp-col pp-c3">${col3}</div></div></div>`;
 }
@@ -2519,9 +2534,9 @@ document.addEventListener("focusout",e=>{const t=e.target;if(!t.dataset||t.datas
    Edits go to a draft (SCN.d) and save on their own about a second after typing stops. */
 const sessId=n=>"sess"+n,sessNum=id=>num(String(id).replace(/^sess/,""));
 const scnSort=(a,b)=>(num(a.order)||0)-(num(b.order)||0)||(a.updated||0)-(b.updated||0);
-const sessList=()=>[...new Set(S.scenes.map(s=>num(s.session)||0).filter(n=>n>0))].sort((a,b)=>a-b);
+const sessList=()=>[...new Set([...S.scenes.map(s=>num(s.session)||0),...S.preps.filter(r=>r.played).map(r=>num(r.session)||num(String(r.id).slice(4)))].filter(n=>n>0))].sort((a,b)=>a-b);
 function sessPlan(n){const L=S.scenes.filter(s=>num(s.session)===n).sort(scnSort);
-  return {id:sessId(n),session:n,title:`Session ${n}`,status:L.length&&L.every(s=>s.played)?"played":"planned",
+  return {id:sessId(n),session:n,title:`Session ${n}`,status:(prepStored(n)||{}).played||L.length&&L.every(s=>s.played)?"played":"planned",
     scenes:L.map(s=>({...s,clues:s.clues||[],ifs:s.ifs||[],who:s.who||[]})),updated:L.length+"|"+L.map(s=>s.id+(s.updated||0)).join(",")}}
 // the next session to run: the lowest-numbered session that isn't marked played
 const thNext=()=>{const n=sessList().find(k=>sessPlan(k).status!=="played");return n?sessPlan(n):null};
@@ -5065,7 +5080,10 @@ document.addEventListener("click",async e=>{
     case"imgClear":{const k=t.dataset.k;document.getElementById("f-"+k).value="";document.getElementById("imgp-"+k).innerHTML=assets?`<label class="btn sm">Upload image<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-upload="${k}" hidden></label>`:"";break}
     case"newRel":openForm("links",null,{a:t.dataset.id,kind:"ally",dmOnly:true});break;
     case"newPlan":goBoard(nextSession());break;
-    case"planPlayed":{const pid=t.dataset.id,on=sessPlan(sessNum(pid)).status!=="played";stScenePatch(pid,sc=>sc.forEach(s=>{s.played=on}));break}
+    case"planPlayed":{const pid=t.dataset.id,n=sessNum(pid),on=sessPlan(n).status!=="played";
+      // every scene and the session's own record, so a session with no scenes can be marked too
+      if(sessPlan(n).scenes.length)await stScenePatch(pid,sc=>sc.forEach(s=>{s.played=on}));
+      if(await prepPatch(n,d=>{d.played=on}))toast(on?`Session ${n} marked as played`:`Session ${n} marked as not played`);render();break}
     case"ppCarry":carryOver(num(t.dataset.from),num(t.dataset.to));break;
     case"ppJump":case"ppReady":case"ppFold":case"ppClueAdd":case"ppClueDel":case"ppLocAdd":case"ppLocDel":case"ppDescAdd":case"ppDescDel":case"ppPick":case"ppPickDel":case"ppPickNew":case"ppSort":prepAct(a,t);break;
     case"scnAdd":case"scnDel":scnAct(a,t);break;
@@ -5152,6 +5170,9 @@ document.addEventListener("submit",async e=>{
 function route(){let h=location.hash.slice(1);
   // the Quests page is gone: old links open the Library's Quests section
   if(h==="quests"){U.libGrp="quests";U.noteQ="";U.noteReading=false;h="notes";history.replaceState(null,"","#notes")}
+  // opening the desk with no page in the address goes to the latest session's Prep Board
+  if(!h&&!U.tab0&&isDM()){U.prepTab="board";U.prepSess=null;U.prepLatest=true;h="prep";history.replaceState(null,"","#prep")}
+  U.tab0=true;if(h!=="prep")U.prepLatest=false;
   U.tab=TABS.some(t=>t[0]===h)?h:"party";render()}
 window.addEventListener("hashchange",route);
 document.getElementById("tabs").addEventListener("click",()=>{NAV=[]});
