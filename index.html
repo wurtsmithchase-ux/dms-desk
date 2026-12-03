@@ -2181,7 +2181,9 @@ function vPrep(c){
    NPCs and monsters are ids of the entries themselves, so renaming one shows everywhere.
    Edits go to a draft (PREP.d) and save about a second after typing stops, like the scene editor. A save that fails is kept on this device and retried. */
 // the session the board is showing: the one picked in the header, else the next one to run
-const boardN=()=>{if(U.prepSess)return U.prepSess;const p=thNext();return p?p.session:nextSession()};
+const boardN=()=>{if(!U.prepSess&&U.prepLatest&&BOOT.ready){U.prepLatest=false;U.prepSess=latestPrep()}if(U.prepSess)return U.prepSess;const p=thNext();return p?p.session:nextSession()};
+// the highest-numbered session with scenes or a Prep Board record: where the desk opens
+const latestPrep=()=>Math.max(0,...sessList(),...S.preps.map(r=>num(r.session)||num(String(r.id).slice(4))))||null;
 function sessPicker(n){
   const list=[...new Set([...sessList(),n])].sort((a,b)=>b-a);
   return `<select class="scn-in ph-sess" id="scn-plan" aria-label="Session">${list.map(k=>`<option value="${k}" ${k===n?"selected":""}>Session ${k}${sessPlan(k).status==="played"?" (played)":""}</option>`).join("")}<option value="new">+ Plan session ${nextSession()}</option></select>`}
@@ -5152,6 +5154,9 @@ document.addEventListener("submit",async e=>{
 function route(){let h=location.hash.slice(1);
   // the Quests page is gone: old links open the Library's Quests section
   if(h==="quests"){U.libGrp="quests";U.noteQ="";U.noteReading=false;h="notes";history.replaceState(null,"","#notes")}
+  // opening the desk with no page in the address goes to the latest session's Prep Board
+  if(!h&&!U.tab0&&isDM()){U.prepTab="board";U.prepSess=null;U.prepLatest=true;h="prep";history.replaceState(null,"","#prep")}
+  U.tab0=true;if(h!=="prep")U.prepLatest=false;
   U.tab=TABS.some(t=>t[0]===h)?h:"party";render()}
 window.addEventListener("hashchange",route);
 document.getElementById("tabs").addEventListener("click",()=>{NAV=[]});
