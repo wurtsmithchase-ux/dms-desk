@@ -2390,7 +2390,6 @@ function vPrepBoard(c){
   const pl=sessPlan(n);
   const isPlayed=pl.status==="played";
   const playedBtn=`<button type="button" class="pp-played${isPlayed?" on":""}" data-act="planPlayed" data-id="${pl.id}" aria-pressed="${isPlayed}" title="${isPlayed?"Played. Click to mark it as not played":"Mark this session as played"}">${PP_ICO.check("ck",13)}${isPlayed?"Played":"Mark as played"}</button>`;
-  const scenesAct=moreMenu([mi("planPlayed",isPlayed?"Mark as not played":"Mark as played",`data-id="${pl.id}"`),mi("copyR20","Copy for Roll20",`data-type="scenes" data-id="${pl.id}"`),...ppSortItems("scenes",SCN.d.length,[["az","Sort scenes A–Z"],["open","Unfinished scenes first"]])]);
   const scenesBody=scnCards();
   const clues=d.clues.map((k,i)=>`<div class="pp-row"><input type="checkbox" data-pp="found" data-i="${i}" ${k.found?"checked":""} aria-label="Clue ${i+1} revealed" title="Revealed to the players">${ppArea("pp-clue-"+i,`data-pp="clue" data-i="${i}"`,k.t,"Clue","Secret or clue "+(i+1))}${ppGrip("clues",i,d.clues.length,k.t||"clue "+(i+1))}${ppX("ppClueDel",`data-i="${i}"`,"Remove clue "+(i+1))}</div>`).join("");
   const locs=d.locations.map((l,i)=>`<div class="pp-loc"><div class="pp-lh"><input id="pp-ln-${i}" class="pp-in pp-lname" data-pp="ln" data-i="${i}" value="${esc(l.name)}" placeholder="Location" aria-label="Location ${i+1} name" autocomplete="off">${ppGrip("locations",i,d.locations.length,l.name||"location "+(i+1))}${ppX("ppLocDel",`data-i="${i}"`,"Remove "+(l.name||"location "+(i+1)))}</div>
@@ -2398,7 +2397,7 @@ function vPrepBoard(c){
       ${ppAdd("ppDescAdd","Descriptor",`data-i="${i}"`,"sm")}</div>`).join("");
   const cnt=k=>PREP.d[k].length;
   const col1=sec("opening",T.opening,ppArea("pp-opening",`data-pp="opening"`,d.opening,"Opening","Opening scene","pp-open").replace('rows="1"','rows="2"'))
-    +sec("scenes",T.scenes,scenesBody,{count:SCN.d.length,act:scenesAct});
+    +sec("scenes",T.scenes,scenesBody,{count:SCN.d.length});
   const col2=sec("clues",T.clues,`<div data-pplist="clues">${clues}</div>${ppAdd("ppClueAdd","Add clue")}`,{count:ppFound(d),act:ppSortMenu("clues",d.clues.length,[["open","Unrevealed first"],["az","A–Z"]])})
     +sec("locations",T.locations,`<div data-pplist="locations">${locs}</div>${ppAdd("ppLocAdd","Add location")}`,{count:d.locations.length,act:ppSortMenu("locations",d.locations.length,[["az","A–Z"]])});
   const col3=sec("npcs",T.npcs,prepPicker("npcs"),{count:cnt("npcs"),act:ppSortMenu("npcs",cnt("npcs"),[["az","A–Z"]])})
