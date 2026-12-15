@@ -371,13 +371,6 @@ textarea.scn-box-t{resize:none;overflow:hidden;min-height:96px}
 .sx-nn span{font:400 13px var(--sc);color:var(--accent)}
 .sx-role{font:400 14px var(--sc);color:#5e4630}
 .sx-sec{color:var(--accent)}
-.sx-att{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
-.sx-attb{font:400 12px var(--sc);padding:1px 8px;border-radius:10px;border:1px solid #b08e52;background:#efe0be;color:#5e4630;white-space:nowrap}
-.sx-attb[data-v="hostile"],.sx-attb[data-v="wary"]{background:#f1d2c8;border-color:#a8442f;color:#7a2616}
-.sx-attb[data-v="friendly"],.sx-attb[data-v="ally"]{background:#d6e6c4;border-color:#5f8a3c;color:#2f5a17}
-.sx-win .sx-att{margin:6px 0 10px}
-.sx-att button{flex:1 1 0;min-width:56px;min-height:36px;border:1px solid #b08e52;border-radius:3px;background:#efe0be;color:#2a1b10;font:400 13px var(--sc);cursor:pointer}
-.sx-att button[aria-pressed="true"]{background:var(--accent);border-color:#5e140b;color:#f6e8c6}
 .sx-unpin{border:1px solid #b08e52;border-radius:999px;background:#efe0be;color:#5e4630;font-size:13px;padding:2px 10px;cursor:pointer;min-height:28px}
 .sx-box{background:#241811;border:1px solid #5a4220;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#ead9b5}
 .sx-bh{font:400 19px var(--sc);color:var(--gold)}
@@ -3055,9 +3048,6 @@ async function stScenePatch(pid,fn){if(SCN.pid===pid&&SCN.dirty)await scnFlush()
   for(let i=0;i<arr.length;i++){const o=prev.find(x=>x.id===arr[i].id);if(o&&JSON.stringify(o)===JSON.stringify(arr[i]))continue;
     const{id,updated:_u,dmOnly:_d,secret:_s,...r}=arr[i];await save("scenes",id,{...r,session:n,order:o?num(o.order)||0:i})}
   project();renderTable()}
-const stAtt=(n,x)=>((logFor(n)||{}).att||{})[x.id]||x.attitude||"";
-async function stSetAtt(n,id,v){const l=logFor(n)||{};const{id:_i,dmOnly:_d,secret:_s,...keep}=l;const att={...(keep.att||{})};const x=rec("characters",id);att[id]=stAtt(n,x||{id})===v?"":v;
-  await save("logs","s"+n,{...keep,session:n,notes:keep.notes||"",open:keep.open||"",att});project();renderTable()}
 // secret dice: d4-d100, Adv and Dis (two d20s), 2d6; the newest roll shows big with a short history
 function stRoll(k){const r=s=>1+Math.floor(Math.random()*s);let o;
   if(k==="adv"||k==="dis"){const a=r(20),b=r(20),v=k==="adv"?Math.max(a,b):Math.min(a,b);o={v,label:`d20 with ${k==="adv"?"advantage":"disadvantage"} · ${a} and ${b}`,short:k==="adv"?"Adv":"Dis"}}
@@ -3075,7 +3065,6 @@ function stTravelHtml(){const mi=Math.min(parseFloat(ST.miles),ST_MAX_MILES);if(
    Top bar: campaign and session clock, search with pins, in-game time, music, timed alerts, Prep & Library, End session.
    Columns: path + party (dark) · the scene (parchment) · dice, log (dark) · rules, Oracle, travel (dark).
    Windows inside the table: hero sheet (ST.sheet), NPC or foe (ST.entry), quick foe (ST.gen), recap (ST.recap). */
-const ST_ATT=[["hostile","Hostile"],["wary","Wary"],["neutral","Neutral"],["friendly","Friendly"],["ally","Ally"]];
 const ST_DICE=[["d4",4],["d6",6],["d8",8],["d10",10],["d12",12],["d20",20],["Adv","adv"],["Dis","dis"],["d100",100],["2d6","2d6"]];
 const ST_TAGS=["Loot"];
 const ST_RCATS=()=>({
@@ -3212,8 +3201,8 @@ function renderSession(el){
   const sessClues=prepClues(pn);
   const unpin=(col,x)=>`<button type="button" class="sx-unpin" data-act="stPin" data-col="${col}" data-id="${x.id}" aria-label="Unpin ${esc(titleOf(col,x)||"")}">Pinned ×</button>`;
   const clue=(k,i)=>!String(k.t||"").trim()?"":`<button type="button" class="sx-clue" data-act="stClue" data-i="${i}" aria-pressed="${!!k.found}"><span class="sx-dot" aria-hidden="true"></span><span>${esc(k.t)}</span>${k.found?`<span class="sx-rev">revealed</span>`:""}</button>`;
-  const npcCard=({x,pin})=>{const a=stAtt(n,x),attL=(ST_ATT.find(t=>t[0]===a)||[])[1]||"";return `<div class="sx-npc"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="characters" data-id="${x.id}" aria-label="More about ${esc(x.name||"")}">${esc(x.name||"Unnamed")} <span>more ›</span></button>${attL?`<span class="sx-attb" data-v="${a}">${esc(attL)}</span>`:""}<span class="sx-role">${pin?unpin("characters",x):esc(x.archetype||x.cls||"NPC")}</span></div>
-    ${x.hook?`<span><b>Connection:</b> ${esc(x.hook)}</span>`:""}</div>`};
+  const npcCard=({x,pin})=>`<div class="sx-npc"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="characters" data-id="${x.id}" aria-label="More about ${esc(x.name||"")}">${esc(x.name||"Unnamed")} <span>more ›</span></button><span class="sx-role">${pin?unpin("characters",x):esc(x.archetype||x.cls||"NPC")}</span></div>
+    ${x.hook?`<span><b>Connection:</b> ${esc(x.hook)}</span>`:""}</div>`;
   const foeCard=({x,pin})=>{return `<div class="sx-foe"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="monsters" data-id="${x.id}" aria-label="More about ${esc(x.name||"")}">${esc(x.name||"Monster")} <span>more ›</span></button><span class="sx-role">${pin?unpin("monsters",x):x.cr?"CR "+esc(x.cr):""}</span></div></div>`};
   const pinCard=({p,x})=>`<div class="sx-npc sx-pin"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="${p.col}" data-type="${p.col}" data-id="${x.id}">${esc(titleOf(p.col,x)||"Untitled")} <span>more ›</span></button><button type="button" class="sx-unpin" data-act="stPin" data-col="${p.col}" data-id="${x.id}" aria-label="Unpin ${esc(titleOf(p.col,x)||"")}">Pinned · ${esc(libTag(p.col,x))} ×</button></div><span>${esc(libBlurb(p.col,x))}</span>${x.secret?`<span class="sx-sec"><b>Secret:</b> ${esc(plain(String(x.secret)).slice(0,200))}</span>`:""}</div>`;
   const tick=x=>`<button type="button" class="sx-tick" data-act="stDone" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="${esc(scnTitle(x.note)||x.title||"Scene")}: ${x.done?"done, mark not done":"mark done"}">${x.done?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>':""}</button>`;
@@ -3283,7 +3272,6 @@ function stWindow(n){
   if(ST.entry){const{col,id}=ST.entry,x=rec(col,id);if(!x){ST.entry=null;return ""}
     const npc=col==="characters",m=npc?null:x,tab=npc?"npc":(ST.entry.tab||"block");
     const tabs=npc?"":[["notes","Notes"],["block","Stat block"]].map(([k,l])=>`<button type="button" data-act="stEntryTab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join("");
-    const attBtns=npc?(()=>{const a=stAtt(n,x);return `<div class="sx-att" role="group" aria-label="Attitude of ${esc(x.name||"")}">${ST_ATT.map(([k,l])=>`<button type="button" data-act="stAtt" data-id="${x.id}" data-v="${k}" aria-pressed="${a===k}">${l}</button>`).join("")}</div>`})():"";
     const fi=npc?null:stFoeInfo(x),chips=npc?[]:[["AC",x.ac],["HP",x.hp],["CR",x.cr]].filter(c=>c[1]!=null&&c[1]!==""),
       chipHtml=c=>c.length?`<div class="sx-chips">${c.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join("")}</div>`:"",
       foeInfo=fi&&(fi.fight||fi.flee||fi.say)?`<dl class="sx-dl">${[["Tactics",fi.fight],["Breaks when",fi.flee],["Says",fi.say]].filter(s=>s[1]).map(([l,v])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
@@ -3292,7 +3280,7 @@ function stWindow(n){
     else if(tab==="block")body=statBlock(m);
     else{body=`${x.notes?`<h3 class="cs-h">Notes</h3>${blockLines(x.notes)}`:`<p class="vempty">No notes yet.</p>`}`}
     return wrap(x.name||"Entry",`<div class="sx-wtabs">${tabs}<span class="grow"></span>${npc?"":`<button type="button" class="btn sm" data-act="stFull" data-col="${col}" data-id="${x.id}">Full page</button>`}${close}</div>
-      <div class="sx-wb"><span class="sx-kick">${npc?"NPC":`Foe${x.cr?" · CR "+esc(x.cr):""}`}</span><h2>${esc(x.name||"Unnamed")}</h2>${attBtns}${npc?"":chipHtml(chips)+foeInfo}${body}</div>`,"sx-wentry")}
+      <div class="sx-wb"><span class="sx-kick">${npc?"NPC":`Foe${x.cr?" · CR "+esc(x.cr):""}`}</span><h2>${esc(x.name||"Unnamed")}</h2>${npc?"":chipHtml(chips)+foeInfo}${body}</div>`,"sx-wentry")}
   if(ST.recap)return wrap("Session recap",stRecapHtml(n,close),"sx-wrecap");
   return ""}
 function stRecapData(n){const plan=stPlan(),sc=stScenes(plan),items=stLogItems(n).reverse();
@@ -3355,7 +3343,6 @@ async function stAct(a,t){const plan=stPlan(),n=rcSession(),i=num(t.dataset.i);
   if(a==="stLong")return stTime(0,true);
   if(a==="stUndo")return stUndo();
   if(a==="stRoll")return stRoll(t.dataset.n);
-  if(a==="stAtt")return stSetAtt(n,t.dataset.id,t.dataset.v);
   if(a==="stEdit"){ST.start=false;closeTableMode();U.sess=sessNum(t.dataset.id);goBoard(sessNum(t.dataset.id),null,t.dataset.sec);return}
   if(!plan)return;
   if(a==="stClue"){const cl=prepClues(plan.session);if(!cl[i])return;
@@ -4571,8 +4558,8 @@ function vParty(){
     h+=pcs.length?`<div class="pcs">${pcs.map(pcCard).join("")}</div>`:`<div class="empty" style="margin-bottom:28px">No player characters yet.${isDM()?" Use <b>Add character</b> and set the type to Player character.":""}</div>`;
     h+=treasury();
     h+=`<h3 class="section-h">Dramatis Personae · ${npcs.length}</h3>`;
-    h+=npcs.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Archetype</th><th>Connection</th><th>Attitude</th><th>Notes</th></tr></thead><tbody>${npcs.map(n=>`<tr data-act="view" data-type="characters" data-id="${n.id}"><td><span class="namecell">${avatar(n,28)}<b>${esc(n.name)}</b>${n.pronounce?`<small class="muted">(${esc(n.pronounce)})</small>`:""} ${dmBadge(n)}</span>${n.status&&n.status!=="alive"?` <span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}</td><td>${esc(n.archetype||n.cls)}</td><td>${esc(n.hook)}</td><td>${n.attitude?`<span class="pill ${n.attitude==="friendly"?"ok":n.attitude==="hostile"?"bad":""}">${esc(n.attitude)}</span>`:""}</td><td><span class="clip">${esc(plain(n.notes))}</span></td></tr>`).join("")}</tbody></table></div>
-      <div class="npc-list">${npcs.map(n=>`<button class="npc" data-act="view" data-type="characters" data-id="${n.id}"><span class="npc-top">${avatar(n,26)}<b>${esc(n.name)}</b>${n.status&&n.status!=="alive"?`<span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}${n.attitude?`<span class="pill ${n.attitude==="friendly"?"ok":n.attitude==="hostile"?"bad":""}">${esc(n.attitude)}</span>`:""}</span>${n.archetype||n.cls?`<small class="npc-role">${esc(n.archetype||n.cls)}</small>`:""}${n.hook?`<small>${esc(n.hook)}</small>`:""}</button>`).join("")}</div>`
+    h+=npcs.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Archetype</th><th>Connection</th></tr></thead><tbody>${npcs.map(n=>`<tr data-act="view" data-type="characters" data-id="${n.id}"><td><span class="namecell">${avatar(n,28)}<b>${esc(n.name)}</b>${n.pronounce?`<small class="muted">(${esc(n.pronounce)})</small>`:""} ${dmBadge(n)}</span>${n.status&&n.status!=="alive"?` <span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}</td><td>${esc(n.archetype||n.cls)}</td><td>${esc(n.hook)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="npc-list">${npcs.map(n=>`<button class="npc" data-act="view" data-type="characters" data-id="${n.id}"><span class="npc-top">${avatar(n,26)}<b>${esc(n.name)}</b>${n.status&&n.status!=="alive"?`<span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}</span>${n.archetype||n.cls?`<small class="npc-role">${esc(n.archetype||n.cls)}</small>`:""}${n.hook?`<small>${esc(n.hook)}</small>`:""}</button>`).join("")}</div>`
       :`<div class="empty">${isDM()?"No NPCs yet. Add the innkeeper, the villain, and everyone in between.":"No one here yet. People the party meets will show up here."}</div>`;
   return h;
 }
@@ -5140,7 +5127,7 @@ document.addEventListener("click",async e=>{
     case"ppJump":case"ppReady":case"ppFold":case"ppClueAdd":case"ppClueDel":case"ppLocAdd":case"ppLocDel":case"ppDescAdd":case"ppDescDel":case"ppPick":case"ppPickDel":case"ppPickNew":case"ppSort":prepAct(a,t);break;
     case"scnAdd":case"scnDel":scnAct(a,t);break;
     case"stClose":case"stSheet":case"stEntry":case"stEntryTab":case"stFull":case"stRecap":case"stHooks":case"stRecapNote":case"stPrepLib":case"stQClear":case"stPin":case"stStart":case"stEqual":case"stWide":case"stTool":case"stDone":case"stSpot":case"stTag":case"stRcat":case"stPace":case"stOracle":case"stNpcGen":case"stTable":case"stLogIt":case"stGenSave":stAct2(a,t);break;
-    case"stTime":case"stShort":case"stLong":case"stUndo":case"stRoll":case"stAtt":case"stEdit":case"stClue":stAct(a,t);break;
+    case"stTime":case"stShort":case"stLong":case"stUndo":case"stRoll":case"stEdit":case"stClue":stAct(a,t);break;
     case"heroSel":case"heroTab":case"heroLvl":heroAct(a,t);break;
     case"pplSel":case"pplGen":case"genSave":pplAct(a,t);break;
     case"scnOpen":goBoard(sessNum(t.dataset.id));break;
