@@ -371,13 +371,6 @@ textarea.scn-box-t{resize:none;overflow:hidden;min-height:96px}
 .sx-nn span{font:400 13px var(--sc);color:var(--accent)}
 .sx-role{font:400 14px var(--sc);color:#5e4630}
 .sx-sec{color:var(--accent)}
-.sx-att{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
-.sx-attb{font:400 12px var(--sc);padding:1px 8px;border-radius:10px;border:1px solid #b08e52;background:#efe0be;color:#5e4630;white-space:nowrap}
-.sx-attb[data-v="hostile"],.sx-attb[data-v="wary"]{background:#f1d2c8;border-color:#a8442f;color:#7a2616}
-.sx-attb[data-v="friendly"],.sx-attb[data-v="ally"]{background:#d6e6c4;border-color:#5f8a3c;color:#2f5a17}
-.sx-win .sx-att{margin:6px 0 10px}
-.sx-att button{flex:1 1 0;min-width:56px;min-height:36px;border:1px solid #b08e52;border-radius:3px;background:#efe0be;color:#2a1b10;font:400 13px var(--sc);cursor:pointer}
-.sx-att button[aria-pressed="true"]{background:var(--accent);border-color:#5e140b;color:#f6e8c6}
 .sx-unpin{border:1px solid #b08e52;border-radius:999px;background:#efe0be;color:#5e4630;font-size:13px;padding:2px 10px;cursor:pointer;min-height:28px}
 .sx-box{background:#241811;border:1px solid #5a4220;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#ead9b5}
 .sx-bh{font:400 19px var(--sc);color:var(--gold)}
@@ -3055,9 +3048,6 @@ async function stScenePatch(pid,fn){if(SCN.pid===pid&&SCN.dirty)await scnFlush()
   for(let i=0;i<arr.length;i++){const o=prev.find(x=>x.id===arr[i].id);if(o&&JSON.stringify(o)===JSON.stringify(arr[i]))continue;
     const{id,updated:_u,dmOnly:_d,secret:_s,...r}=arr[i];await save("scenes",id,{...r,session:n,order:o?num(o.order)||0:i})}
   project();renderTable()}
-const stAtt=(n,x)=>((logFor(n)||{}).att||{})[x.id]||x.attitude||"";
-async function stSetAtt(n,id,v){const l=logFor(n)||{};const{id:_i,dmOnly:_d,secret:_s,...keep}=l;const att={...(keep.att||{})};const x=rec("characters",id);att[id]=stAtt(n,x||{id})===v?"":v;
-  await save("logs","s"+n,{...keep,session:n,notes:keep.notes||"",open:keep.open||"",att});project();renderTable()}
 // secret dice: d4-d100, Adv and Dis (two d20s), 2d6; the newest roll shows big with a short history
 function stRoll(k){const r=s=>1+Math.floor(Math.random()*s);let o;
   if(k==="adv"||k==="dis"){const a=r(20),b=r(20),v=k==="adv"?Math.max(a,b):Math.min(a,b);o={v,label:`d20 with ${k==="adv"?"advantage":"disadvantage"} · ${a} and ${b}`,short:k==="adv"?"Adv":"Dis"}}
@@ -3075,7 +3065,6 @@ function stTravelHtml(){const mi=Math.min(parseFloat(ST.miles),ST_MAX_MILES);if(
    Top bar: campaign and session clock, search with pins, in-game time, music, timed alerts, Prep & Library, End session.
    Columns: path + party (dark) · the scene (parchment) · dice, log (dark) · rules, Oracle, travel (dark).
    Windows inside the table: hero sheet (ST.sheet), NPC or foe (ST.entry), quick foe (ST.gen), recap (ST.recap). */
-const ST_ATT=[["hostile","Hostile"],["wary","Wary"],["neutral","Neutral"],["friendly","Friendly"],["ally","Ally"]];
 const ST_DICE=[["d4",4],["d6",6],["d8",8],["d10",10],["d12",12],["d20",20],["Adv","adv"],["Dis","dis"],["d100",100],["2d6","2d6"]];
 const ST_TAGS=["Loot"];
 const ST_RCATS=()=>({
@@ -3212,8 +3201,8 @@ function renderSession(el){
   const sessClues=prepClues(pn);
   const unpin=(col,x)=>`<button type="button" class="sx-unpin" data-act="stPin" data-col="${col}" data-id="${x.id}" aria-label="Unpin ${esc(titleOf(col,x)||"")}">Pinned ×</button>`;
   const clue=(k,i)=>!String(k.t||"").trim()?"":`<button type="button" class="sx-clue" data-act="stClue" data-i="${i}" aria-pressed="${!!k.found}"><span class="sx-dot" aria-hidden="true"></span><span>${esc(k.t)}</span>${k.found?`<span class="sx-rev">revealed</span>`:""}</button>`;
-  const npcCard=({x,pin})=>{const a=stAtt(n,x),attL=(ST_ATT.find(t=>t[0]===a)||[])[1]||"";return `<div class="sx-npc"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="characters" data-id="${x.id}" aria-label="More about ${esc(x.name||"")}">${esc(x.name||"Unnamed")} <span>more ›</span></button>${attL?`<span class="sx-attb" data-v="${a}">${esc(attL)}</span>`:""}<span class="sx-role">${pin?unpin("characters",x):esc(x.archetype||x.cls||"NPC")}</span></div>
-    ${x.hook?`<span><b>Connection:</b> ${esc(x.hook)}</span>`:""}</div>`};
+  const npcCard=({x,pin})=>`<div class="sx-npc"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="characters" data-id="${x.id}" aria-label="More about ${esc(x.name||"")}">${esc(x.name||"Unnamed")} <span>more ›</span></button><span class="sx-role">${pin?unpin("characters",x):esc(x.archetype||x.cls||"NPC")}</span></div>
+    ${x.hook?`<span><b>Connection:</b> ${esc(x.hook)}</span>`:""}</div>`;
   const foeCard=({x,pin})=>{return `<div class="sx-foe"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="monsters" data-id="${x.id}" aria-label="More about ${esc(x.name||"")}">${esc(x.name||"Monster")} <span>more ›</span></button><span class="sx-role">${pin?unpin("monsters",x):x.cr?"CR "+esc(x.cr):""}</span></div></div>`};
   const pinCard=({p,x})=>`<div class="sx-npc sx-pin"><div class="sx-nh"><button type="button" class="sx-nn" data-act="stEntry" data-col="${p.col}" data-type="${p.col}" data-id="${x.id}">${esc(titleOf(p.col,x)||"Untitled")} <span>more ›</span></button><button type="button" class="sx-unpin" data-act="stPin" data-col="${p.col}" data-id="${x.id}" aria-label="Unpin ${esc(titleOf(p.col,x)||"")}">Pinned · ${esc(libTag(p.col,x))} ×</button></div><span>${esc(libBlurb(p.col,x))}</span>${x.secret?`<span class="sx-sec"><b>Secret:</b> ${esc(plain(String(x.secret)).slice(0,200))}</span>`:""}</div>`;
   const tick=x=>`<button type="button" class="sx-tick" data-act="stDone" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="${esc(scnTitle(x.note)||x.title||"Scene")}: ${x.done?"done, mark not done":"mark done"}">${x.done?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>':""}</button>`;
@@ -3271,8 +3260,8 @@ function stWindow(n){
       ${chips.length?`<div class="sx-chips">${chips.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join("")}</div>`:""}
       ${x.sheet?sheetPanel(x):`<p class="vempty">No character sheet yet. Paste one on the Party screen.</p>`}${x.notes?`<h3 class="cs-h">Notes</h3><div class="prose vprose">${rich(x.notes,"characters:"+x.id)}</div>`:""}
       <p class="sx-ro">Read-only here. Edit heroes on the Party screen.</p></div>`,"sx-wsheet")}
-  if(ST.gen){const g=genMon(ST.gen.name,GEN,false),opt=(k,vals,lab)=>`<label class="scn-f"><span class="label">${lab}</span><select class="scn-in" data-gen="${k}">${vals.map(([v,l])=>`<option value="${v}" ${GEN[k]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
-    return wrap("Quick stat block",`<div class="sx-wtabs"><b class="sx-wt">Quick foe</b><span class="grow"></span>${close}</div><div class="sx-wb">
+  if(ST.gen){const g=genMon(ST.gen.name,GEN,!!ST.gen.person),opt=(k,vals,lab)=>`<label class="scn-f"><span class="label">${lab}</span><select class="scn-in" data-gen="${k}">${vals.map(([v,l])=>`<option value="${v}" ${GEN[k]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
+    return wrap("Quick stat block",`<div class="sx-wtabs"><b class="sx-wt">${ST.gen.person?"Quick stat block":"Quick foe"}</b><span class="grow"></span>${close}</div><div class="sx-wb">
       <label class="scn-f"><span class="label">Name</span><input class="scn-in" id="sx-genname" value="${esc(ST.gen.name)}"></label>
       <div class="ppl-gen">${opt("cr",CRS.map(c=>[c,"CR "+c]),"Challenge")}${opt("role",Object.entries(GEN_ROLES),"Role")}${opt("type",GEN_TYPES.map(t=>[t,CAP(t)]),"Type")}${opt("dmg",GEN_DMG.map(t=>[t,CAP(t)]),"Damage")}</div>
       <div class="ppl-acts"><button type="button" class="btn primary" data-act="stGenSave">Save to the Bestiary and add to this scene</button></div>${statBlock(g)}</div>`,"sx-wgen")}
@@ -3281,20 +3270,17 @@ function stWindow(n){
     return wrap(titleOf(col,x)||"Entry",`<div class="sx-wtabs"><span class="grow"></span><button type="button" class="btn sm" data-act="stFull" data-col="${col}" data-id="${x.id}">Full page</button>${close}</div>
       <div class="sx-wb"><span class="sx-kick">${esc(libTag(col,x))}</span><h2>${esc(titleOf(col,x)||"Untitled")}</h2>${txt.trim()?`<div class="prose vprose">${rich(txt,col+":"+x.id)}</div>`:`<p class="vempty">No notes yet.</p>`}${backlinkBlock(col,x.id)}</div>`,"sx-wentry")}
   if(ST.entry){const{col,id}=ST.entry,x=rec(col,id);if(!x){ST.entry=null;return ""}
-    const npc=col==="characters",m=npc?(x.mon&&rec("monsters",x.mon)):x,tab=ST.entry.tab||(npc?"notes":"block");
-    const tabs=[["notes","Notes"],["block","Stat block"]].map(([k,l])=>`<button type="button" data-act="stEntryTab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join("");
-    const attBtns=npc?(()=>{const a=stAtt(n,x);return `<div class="sx-att" role="group" aria-label="Attitude of ${esc(x.name||"")}">${ST_ATT.map(([k,l])=>`<button type="button" data-act="stAtt" data-id="${x.id}" data-v="${k}" aria-pressed="${a===k}">${l}</button>`).join("")}</div>`})():"";
+    const npc=col==="characters",m=npc?null:x,tab=npc?"npc":(ST.entry.tab||"block");
+    const tabs=npc?"":[["notes","Notes"],["block","Stat block"]].map(([k,l])=>`<button type="button" data-act="stEntryTab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join("");
     const fi=npc?null:stFoeInfo(x),chips=npc?[]:[["AC",x.ac],["HP",x.hp],["CR",x.cr]].filter(c=>c[1]!=null&&c[1]!==""),
-      mchips=npc&&m?[["AC",m.ac],["HP",m.hp]].filter(c=>c[1]!=null&&c[1]!==""):[],
       chipHtml=c=>c.length?`<div class="sx-chips">${c.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join("")}</div>`:"",
       foeInfo=fi&&(fi.fight||fi.flee||fi.say)?`<dl class="sx-dl">${[["Tactics",fi.fight],["Breaks when",fi.flee],["Says",fi.say]].filter(s=>s[1]).map(([l,v])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
     let body;
-    if(tab==="block")body=(npc?chipHtml(mchips):"")+(m?statBlock(m):`<p class="vempty">${esc(x.name||"This NPC")} has no stat block yet. Link or make one on the NPCs screen.</p>`);
-    else if(npc){const sec=[["Archetype",x.archetype||x.cls],["Connection",x.hook]].filter(s=>s[1]);
-      body=`${sec.length?`<dl class="sx-dl">${sec.map(([l,v])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}${x.notes?`<h3 class="cs-h">Notes</h3><div class="prose vprose">${rich(x.notes,"characters:"+x.id)}</div>`:""}${backlinkBlock("characters",x.id)}`}
+    if(npc)body=`${npcFactsDl(x,"sx-dl")}<div class="ppl-acts"><button type="button" class="btn" data-act="stNpcGen" data-id="${x.id}">Quick stat block</button></div>`;
+    else if(tab==="block")body=statBlock(m);
     else{body=`${x.notes?`<h3 class="cs-h">Notes</h3>${blockLines(x.notes)}`:`<p class="vempty">No notes yet.</p>`}`}
-    return wrap(x.name||"Entry",`<div class="sx-wtabs">${tabs}<span class="grow"></span><button type="button" class="btn sm" data-act="stFull" data-col="${col}" data-id="${x.id}">Full page</button>${close}</div>
-      <div class="sx-wb"><span class="sx-kick">${npc?esc(["NPC",x.archetype||x.cls].filter(Boolean).join(" · ")):`Foe${x.cr?" · CR "+esc(x.cr):""}`}</span><h2>${esc(x.name||"Unnamed")}</h2>${attBtns}${npc?"":chipHtml(chips)+foeInfo}${body}</div>`,"sx-wentry")}
+    return wrap(x.name||"Entry",`<div class="sx-wtabs">${tabs}<span class="grow"></span>${npc?"":`<button type="button" class="btn sm" data-act="stFull" data-col="${col}" data-id="${x.id}">Full page</button>`}${close}</div>
+      <div class="sx-wb"><span class="sx-kick">${npc?"NPC":`Foe${x.cr?" · CR "+esc(x.cr):""}`}</span><h2>${esc(x.name||"Unnamed")}</h2>${npc?"":chipHtml(chips)+foeInfo}${body}</div>`,"sx-wentry")}
   if(ST.recap)return wrap("Session recap",stRecapHtml(n,close),"sx-wrecap");
   return ""}
 function stRecapData(n){const plan=stPlan(),sc=stScenes(plan),items=stLogItems(n).reverse();
@@ -3333,11 +3319,12 @@ async function stAct2(a,t){const n=rcSession(),plan=stPlan();
   if(a==="stTag"){ST.tag=ST.tag===t.dataset.v?"":t.dataset.v;return renderTable()}
   if(a==="stRcat"){ST.rcat=t.dataset.v;return renderTable()}
   if(a==="stPace"){ST.pace=t.dataset.v;return renderTable()}
+  if(a==="stNpcGen"){const x=rec("characters",t.dataset.id);ST.gen={name:(x&&x.name)||"Quick foe",person:true};return renderTable()}
   if(a==="stOracle"){if(t.dataset.v==="foe"){ST.gen={name:"Quick foe"};return renderTable()}ST.improv=stImprov(t.dataset.v);return renderTable()}
   if(a==="stTable"){const tb=rec("tables",t.dataset.id);if(!tb)return;const rows=String(tb.rows||tb.entries||tb.body||"").split("\n").map(s=>s.replace(/^\s*(\d+(\s*[-–]\s*\d+)?[.):]?|[-*•])\s*/,"").trim()).filter(Boolean);
     ST.improv={kind:"Roll table",title:tb.title||"Roll table",detail:rows.length?orPick(rows):"This table has no rows yet."};return renderTable()}
   if(a==="stLogIt"){const im=ST.improv;if(!im)return;const ln=`${im.kind}: ${im.title}${im.detail?` (${im.detail.replace(/\n/g,"; ")})`:""}`;await addSessionLine(ln);toast("Logged");return renderTable()}
-  if(a==="stGenSave"){const nm=(document.getElementById("sx-genname")?.value||"").trim()||"Quick foe";const g=genMon(nm,GEN,false),id=uid();
+  if(a==="stGenSave"){const nm=(document.getElementById("sx-genname")?.value||"").trim()||"Quick foe";const g=genMon(nm,GEN,!!ST.gen?.person),id=uid();
     if(!await save("monsters",id,{...g,name:nm}))return;project();ST.gen=null;
     ST.pins.push({col:"monsters",id});
     toast(`${nm} saved to the Bestiary`);return renderTable()}}
@@ -3356,7 +3343,6 @@ async function stAct(a,t){const plan=stPlan(),n=rcSession(),i=num(t.dataset.i);
   if(a==="stLong")return stTime(0,true);
   if(a==="stUndo")return stUndo();
   if(a==="stRoll")return stRoll(t.dataset.n);
-  if(a==="stAtt")return stSetAtt(n,t.dataset.id,t.dataset.v);
   if(a==="stEdit"){ST.start=false;closeTableMode();U.sess=sessNum(t.dataset.id);goBoard(sessNum(t.dataset.id),null,t.dataset.sec);return}
   if(!plan)return;
   if(a==="stClue"){const cl=prepClues(plan.session);if(!cl[i])return;
@@ -3554,58 +3540,47 @@ function genMon(name,o,isPerson){  // isPerson: the stat block is for a named NP
     traits:traits.join("\n"),actions:actions.join("\n"),bonus:bonus.join("\n"),reactions:reactions.join("\n")}}
 const GEN={cr:"1",role:"brute",type:"humanoid",dmg:"slashing"};
 
-/* NPCs: the characters whose kind is npc. Stat blocks live in the Bestiary and link from here. */
+/* NPCs: the characters whose kind is npc. An NPC shows only its archetype and connection (stat blocks live in Roll20);
+   the DM can still make a quick stat block on the spot. */
+function npcFactsDl(x,cls){const f=[["Archetype",x.archetype||x.cls],["Connection",x.hook]].filter(([,v])=>String(v||"").trim());
+  return f.length?`<dl class="${cls}">${f.map(([l,v])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
 function pplItems(){const q=String(U.pplQ||"").trim().toLowerCase();
   return S.characters.filter(x=>x.kind!=="pc"&&isArch(x)===!!U.arch).map(x=>({col:"characters",x}))
     .filter(({col,x})=>!q||((x.name||"")+" "+textOf(col,x)+" "+(x.archetype||"")+" "+(x.hook||"")).toLowerCase().includes(q)).sort((a,b)=>(a.x.name||"").localeCompare(b.x.name||""))}
 function vPeople(){if(U.arch&&!S.characters.some(x=>x.kind!=="pc"&&isArch(x)))U.arch=false;
   const list=pplItems();let sel=U.pplSel&&rec(U.pplSel.col,U.pplSel.id)?U.pplSel:null;
   if(!sel||!list.some(i=>i.col===sel.col&&i.x.id===sel.id))sel=list[0]?{col:list[0].col,id:list[0].x.id}:null;U.pplSel=sel;
-  // stat blocks are DM-only, so players get the notes tab only
-  const dm=isDM(),x=sel&&rec(sel.col,sel.id),tab=dm?(U.pplTab||"notes"):"notes";
-  const row=({col,x:r})=>`<button class="nitem" data-act="pplSel" data-col="${col}" data-id="${r.id}" aria-current="${!!sel&&sel.col===col&&sel.id===r.id}"><b>${esc(r.name||"Unnamed")}</b><small>${["NPC",r.archetype||r.cls].filter(Boolean).map(esc).join(" · ")}</small></button>`;
+  const dm=isDM(),x=sel&&rec(sel.col,sel.id),gen=dm&&!!x&&U.pplGen===x.id;
+  const row=({col,x:r})=>`<button class="nitem" data-act="pplSel" data-col="${col}" data-id="${r.id}" aria-current="${!!sel&&sel.col===col&&sel.id===r.id}"><b>${esc(r.name||"Unnamed")}</b>${r.archetype||r.cls?`<small>${esc(r.archetype||r.cls)}</small>`:""}</button>`;
   const left=`<div class="nlist"><div class="ppl-tools"><input class="search" id="pplq" data-in="pplQ" type="search" placeholder="Search NPCs" aria-label="Search NPCs" value="${esc(U.pplQ||"")}">
     <form data-ppladd class="tq dm-only"><input id="ppl-add" placeholder="Add by name" aria-label="Name of a new NPC"><button class="btn sm primary" type="submit">Add</button></form></div>
     <div class="lib-lh"><h3>${U.arch?"Archived NPCs":"NPCs"}</h3><span>${list.length}</span></div>${(n=>n||U.arch?`<div class="lib-chips sub">${archToggle(n,"NPCs")}</div>`:"")(S.characters.filter(x=>x.kind!=="pc"&&isArch(x)).length)}${list.length?list.map(row).join(""):`<div class="empty">${U.pplQ?"Nothing matches that search.":U.arch?"No archived NPCs.":"No one here yet. Add someone by name."}</div>`}</div>`;
-  if(!x)return `<div class="notes lib ppl ${U.noteReading?"reading":""}">${left}<div class="empty lib-pick">Pick an NPC to see their notes and stat block.</div></div>`;
-  const m=x.mon&&rec("monsters",x.mon);
-  const tabs=!dm?"":`<div class="seg ppl-tabs">${[["notes","Notes"],["block","Stat block"],["gen","Quick stat block"]].map(([k,l])=>`<button type="button" data-act="pplTab" data-v="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>`;
-  let body="";
-  if(tab==="notes"){
-    const fl=[["Archetype",x.archetype||x.cls],["Connection",x.hook],["Status",x.status&&x.status!=="alive"?CAP(x.status):""]].filter(f=>f[1]);
-    body=`${fl.length?`<dl class="le-fields">${fl.map(([l,v])=>`<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}
-      ${dm?`<div class="ppl-att"><span class="label">Starting attitude</span><div class="seg">${[["friendly","Friendly"],["neutral","Neutral"],["hostile","Hostile"]].map(([k,l])=>`<button type="button" data-act="pplAtt" data-v="${k}" aria-pressed="${x.attitude===k}">${l}</button>`).join("")}</div></div>`:""}
-      <div class="le-cols"><div class="le-main"><section><h4 class="le-h">Notes</h4>${x.notes?`<div class="prose vprose">${rich(x.notes,"characters:"+x.id)}</div>`:`<p class="vempty">No notes yet. Use Edit to add them.</p>`}</section></div>
-      <div class="le-side">${backlinkBlock("characters",x.id)}</div></div>`}
-  else if(tab==="block"){
-    body=m?`${statBlock(m)}<div class="ppl-acts dm-only"><button type="button" class="btn sm" data-act="edit" data-type="monsters" data-id="${m.id}">Edit stat block</button><button type="button" class="btn sm" data-act="pplUnlink">Unlink from ${esc(x.name||"this NPC")}</button></div>`
-      :`<p class="vempty">${esc(x.name||"This NPC")} has no stat block yet.</p><label class="scn-f dm-only"><span class="label">Use one from the Bestiary</span><select class="scn-in" id="ppl-link"><option value="">— Pick a stat block —</option>${S.monsters.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"")).map(k=>`<option value="${k.id}">${esc(k.name||"Monster")}${k.cr?` (CR ${esc(k.cr)})`:""}</option>`).join("")}</select></label><p class="vempty">Or make one in Quick stat block.</p>`}
-  else{
+  if(!x)return `<div class="notes lib ppl ${U.noteReading?"reading":""}">${left}<div class="empty lib-pick">Pick an NPC.</div></div>`;
+  let body=npcFactsDl(x,"le-fields")||`<p class="vempty">No archetype or connection yet.${dm?" Use Edit to add them.":""}</p>`;
+  if(dm)body+=`<div class="ppl-acts"><button type="button" class="btn" data-act="pplGen" aria-expanded="${gen}">${gen?"Hide quick stat block":"Quick stat block"}</button></div>`;
+  if(gen){
     const g=genMon(x.name,GEN,true),opt=(k,vals,lab)=>`<label class="scn-f"><span class="label">${lab}</span><select class="scn-in" data-gen="${k}">${vals.map(([v,l])=>`<option value="${v}" ${GEN[k]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
-    body=`<p class="pb-sub">Numbers come from simple rules of thumb for the CR. Adjust anything after saving.</p>
+    body+=`<p class="pb-sub">For a tight spot: numbers come from simple rules of thumb for the CR.</p>
       <div class="ppl-gen">${opt("cr",CRS.map(c=>[c,"CR "+c]),"Challenge")}${opt("role",Object.entries(GEN_ROLES),"Role")}${opt("type",GEN_TYPES.map(t=>[t,CAP(t)]),"Type")}${opt("dmg",GEN_DMG.map(t=>[t,CAP(t)]),"Damage")}</div>
-      <div class="ppl-acts dm-only"><button type="button" class="btn primary" data-act="genSave">${m?"Save as a new stat block and link it":"Save and link to "+esc(x.name||"this NPC")}</button></div>
-      ${statBlock(g)}`}
-  const crumb=esc(["NPC",dm&&x.attitude?CAP(x.attitude):"",isArch(x)?"Archived":""].filter(Boolean).join(" · "));
+      ${statBlock(g)}<div class="ppl-acts"><button type="button" class="btn sm" data-act="genSave">Save to the Bestiary</button></div>`}
+  const crumb=esc(["NPC",isArch(x)?"Archived":""].filter(Boolean).join(" · "));
   return `<div class="notes lib ppl ${U.noteReading?"reading":""}">${left}<article class="reader lib-entry"><div class="reader-nav"><button class="btn sm back" data-act="noteBack">‹ Back to the list</button></div>
-    <div class="le-head"><div class="le-t"><span class="le-crumb">${crumb}</span><h3 class="t">${esc(x.name||"Unnamed")}</h3></div><span class="dm-only acts-r"><button type="button" class="btn sm" data-act="view" data-type="${sel.col}" data-id="${x.id}">Full page</button><button type="button" class="btn sm" data-act="edit" data-type="${sel.col}" data-id="${x.id}">Edit</button>${moreMenu([archMi(sel.col,x)])}</span></div>
-    ${tabs}${body}</article></div>`;
+    <div class="le-head"><div class="le-t"><span class="le-crumb">${crumb}</span><h3 class="t">${esc(x.name||"Unnamed")}</h3></div><span class="dm-only acts-r"><button type="button" class="btn sm" data-act="edit" data-type="${sel.col}" data-id="${x.id}">Edit</button>${moreMenu([archMi(sel.col,x)])}</span></div>
+    ${body}</article></div>`;
 }
 // one helper for small field changes; project() right after so a quick second tap reads the new values
 async function patchRec(col,id,patch){const r=rec(col,id);if(!r)return false;const{id:_,...keep}=r;const ok=await save(col,id,{...keep,...patch});project();return ok}
 async function pplAct(a,t){const sel=U.pplSel,x=sel&&rec(sel.col,sel.id);
   if(a==="pplSel"){U.pplSel={col:t.dataset.col,id:t.dataset.id};U.noteReading=true;render();if(isPhone())window.scrollTo({top:0});return}
-  if(a==="pplTab"){U.pplTab=t.dataset.v;render();return}
+  if(a==="pplGen"){U.pplGen=U.pplGen===sel.id?null:sel.id;render();return}
   if(!x)return;
-  if(a==="pplAtt"){await patchRec("characters",x.id,{attitude:x.attitude===t.dataset.v?"":t.dataset.v});return}
-  if(a==="pplUnlink"){await patchRec("characters",x.id,{mon:""});return}
-  if(a==="genSave"){const id=uid(),g=genMon(x.name,GEN,true);await save("monsters",id,g);await patchRec("characters",x.id,{mon:id});U.pplTab="block";toast(`Saved a CR ${g.cr} stat block for ${g.name}`);project();render();return}}
+  if(a==="genSave"){const id=uid(),g=genMon(x.name,GEN,true);if(await save("monsters",id,g))toast(`Saved a CR ${g.cr} stat block for ${g.name} to the Bestiary`);project();render();return}}
 document.addEventListener("change",e=>{const t=e.target;
   if(t.dataset&&t.dataset.gen){GEN[t.dataset.gen]=t.value;if(TM)renderTable();else render();return}
-  if(t.id==="ppl-link"&&t.value&&U.pplSel&&U.pplSel.col==="characters")patchRec("characters",U.pplSel.id,{mon:t.value})});
+});
 document.addEventListener("submit",async e=>{const f=e.target.closest("[data-ppladd]");if(!f)return;e.preventDefault();e.stopPropagation();const i=document.getElementById("ppl-add"),v=i.value.trim();if(!v)return;
   const id=uid(),col="characters",ok=await save(col,id,{name:v,kind:"npc",status:"alive"});project();
-  if(ok&&rec(col,id)){U.pplSel={col,id};U.pplTab="notes";U.pplQ="";U.noteReading=true}render()});
+  if(ok&&rec(col,id)){U.pplSel={col,id};U.pplQ="";U.noteReading=true}render()});
 /* Party: player characters with their sheet and story, whole-party level, and the party's languages */
 const pcList=()=>S.characters.filter(x=>x.kind==="pc"&&!isArch(x));  // archived heroes have left the party
 const heroLevelSet=()=>[...new Set(pcList().map(p=>num(p.level)||0))].sort((a,b)=>a-b);  // 0 means no level set
@@ -4583,8 +4558,8 @@ function vParty(){
     h+=pcs.length?`<div class="pcs">${pcs.map(pcCard).join("")}</div>`:`<div class="empty" style="margin-bottom:28px">No player characters yet.${isDM()?" Use <b>Add character</b> and set the type to Player character.":""}</div>`;
     h+=treasury();
     h+=`<h3 class="section-h">Dramatis Personae · ${npcs.length}</h3>`;
-    h+=npcs.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Archetype</th><th>Connection</th><th>Attitude</th><th>Notes</th></tr></thead><tbody>${npcs.map(n=>`<tr data-act="view" data-type="characters" data-id="${n.id}"><td><span class="namecell">${avatar(n,28)}<b>${esc(n.name)}</b>${n.pronounce?`<small class="muted">(${esc(n.pronounce)})</small>`:""} ${dmBadge(n)}</span>${n.status&&n.status!=="alive"?` <span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}</td><td>${esc(n.archetype||n.cls)}</td><td>${esc(n.hook)}</td><td>${n.attitude?`<span class="pill ${n.attitude==="friendly"?"ok":n.attitude==="hostile"?"bad":""}">${esc(n.attitude)}</span>`:""}</td><td><span class="clip">${esc(plain(n.notes))}</span></td></tr>`).join("")}</tbody></table></div>
-      <div class="npc-list">${npcs.map(n=>`<button class="npc" data-act="view" data-type="characters" data-id="${n.id}"><span class="npc-top">${avatar(n,26)}<b>${esc(n.name)}</b>${n.status&&n.status!=="alive"?`<span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}${n.attitude?`<span class="pill ${n.attitude==="friendly"?"ok":n.attitude==="hostile"?"bad":""}">${esc(n.attitude)}</span>`:""}</span>${n.archetype||n.cls?`<small class="npc-role">${esc(n.archetype||n.cls)}</small>`:""}${n.hook?`<small>${esc(n.hook)}</small>`:""}</button>`).join("")}</div>`
+    h+=npcs.length?`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Archetype</th><th>Connection</th></tr></thead><tbody>${npcs.map(n=>`<tr data-act="view" data-type="characters" data-id="${n.id}"><td><span class="namecell">${avatar(n,28)}<b>${esc(n.name)}</b>${n.pronounce?`<small class="muted">(${esc(n.pronounce)})</small>`:""} ${dmBadge(n)}</span>${n.status&&n.status!=="alive"?` <span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}</td><td>${esc(n.archetype||n.cls)}</td><td>${esc(n.hook)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="npc-list">${npcs.map(n=>`<button class="npc" data-act="view" data-type="characters" data-id="${n.id}"><span class="npc-top">${avatar(n,26)}<b>${esc(n.name)}</b>${n.status&&n.status!=="alive"?`<span class="pill ${n.status==="dead"?"bad":"warn"}">${esc(n.status)}</span>`:""}</span>${n.archetype||n.cls?`<small class="npc-role">${esc(n.archetype||n.cls)}</small>`:""}${n.hook?`<small>${esc(n.hook)}</small>`:""}</button>`).join("")}</div>`
       :`<div class="empty">${isDM()?"No NPCs yet. Add the innkeeper, the villain, and everyone in between.":"No one here yet. People the party meets will show up here."}</div>`;
   return h;
 }
@@ -4851,7 +4826,11 @@ function openView(type,id){
   const c=cal(),x=S[type].find(r=>r.id===id);if(!x)return;
   const key=type+":"+id;let body="";
   const notesBlock=(t)=>`<div class="taper"></div><h3 class="vh">Notes</h3>${t?`<div class="prose vprose">${rich(t,key)}</div>`:`<p class="vempty">No notes yet.</p>`}`;
-  if(type==="characters"){
+  if(type==="characters"&&x.kind!=="pc"){
+    body=`<div class="vblock"><div class="v-hero">${avatar(x,96)}<div><h2>${esc(x.name||"Unnamed")}</h2><div class="vsub">Non-player character ${dmBadge(x)}</div></div></div>
+      <div class="taper"></div>${npcFactsDl(x,"le-fields")||`<p class="vempty">No archetype or connection yet.</p>`}
+      ${isDM()?`<div class="ppl-acts"><button type="button" class="btn" data-act="npcGenGo" data-id="${id}">Quick stat block</button></div>`:""}</div>`;
+  }else if(type==="characters"){
     const pc=x.kind==="pc";
     const st=`<span class="pill ${x.status==="dead"?"bad":x.status&&x.status!=="alive"?"warn":"ok"}">${esc(CAP(x.status||"alive"))}</span>`;
     const att=x.attitude?`<span class="pill ${x.attitude==="friendly"?"ok":x.attitude==="hostile"?"bad":""}">${esc(CAP(x.attitude))}</span>`:"";
@@ -5051,6 +5030,9 @@ document.addEventListener("click",async e=>{
     case"newRecap":{const n=Math.max(0,...S.notes.map(x=>x.session||0))+1;openForm("notes",null,{category:"session",session:n,title:`Session ${n}`,body:"# What happened\n- \n\n# NPCs met\n- \n\n# Loot\n- \n\n# Threads for next time\n- "});break}
     case"edit":openForm(t.dataset.type,t.dataset.id);break;
     case"view":openView(t.dataset.type,t.dataset.id);break;
+    case"npcGenGo":{const r=rec("characters",t.dataset.id);if(!r)break;  // at the Table, the quick stat block opens over it; elsewhere on the NPCs screen
+      if(TM){closeSheet();ST.gen={name:r.name||"Quick foe",person:true};renderTable();break}
+      U.pplSel={col:"characters",id:r.id};U.pplGen=r.id;U.arch=isArch(r);U.pplQ="";U.noteReading=true;navGo("npcs");break}
     case"newEvent":if(!isDM()){if(t.classList.contains("day")){U.calSel={y:+t.dataset.y,m:+t.dataset.m,d:+t.dataset.d};render()}break}
       if(t.classList.contains("day")&&isPhone()){U.calSel={y:+t.dataset.y,m:+t.dataset.m,d:+t.dataset.d};render();break}openForm("events",null,{y:+t.dataset.y,m:+t.dataset.m,d:+t.dataset.d,kind:"event"});break;
     case"del":if(!t.classList.contains("armed")){t.classList.add("armed");t.dataset.label="Delete";t.textContent="Confirm delete";return}
@@ -5144,10 +5126,10 @@ document.addEventListener("click",async e=>{
     case"ppCarry":carryOver(num(t.dataset.from),num(t.dataset.to));break;
     case"ppJump":case"ppReady":case"ppFold":case"ppClueAdd":case"ppClueDel":case"ppLocAdd":case"ppLocDel":case"ppDescAdd":case"ppDescDel":case"ppPick":case"ppPickDel":case"ppPickNew":case"ppSort":prepAct(a,t);break;
     case"scnAdd":case"scnDel":scnAct(a,t);break;
-    case"stClose":case"stSheet":case"stEntry":case"stEntryTab":case"stFull":case"stRecap":case"stHooks":case"stRecapNote":case"stPrepLib":case"stQClear":case"stPin":case"stStart":case"stEqual":case"stWide":case"stTool":case"stDone":case"stSpot":case"stTag":case"stRcat":case"stPace":case"stOracle":case"stTable":case"stLogIt":case"stGenSave":stAct2(a,t);break;
-    case"stTime":case"stShort":case"stLong":case"stUndo":case"stRoll":case"stAtt":case"stEdit":case"stClue":stAct(a,t);break;
+    case"stClose":case"stSheet":case"stEntry":case"stEntryTab":case"stFull":case"stRecap":case"stHooks":case"stRecapNote":case"stPrepLib":case"stQClear":case"stPin":case"stStart":case"stEqual":case"stWide":case"stTool":case"stDone":case"stSpot":case"stTag":case"stRcat":case"stPace":case"stOracle":case"stNpcGen":case"stTable":case"stLogIt":case"stGenSave":stAct2(a,t);break;
+    case"stTime":case"stShort":case"stLong":case"stUndo":case"stRoll":case"stEdit":case"stClue":stAct(a,t);break;
     case"heroSel":case"heroTab":case"heroLvl":heroAct(a,t);break;
-    case"pplSel":case"pplTab":case"pplAtt":case"pplUnlink":case"genSave":pplAct(a,t);break;
+    case"pplSel":case"pplGen":case"genSave":pplAct(a,t);break;
     case"scnOpen":goBoard(sessNum(t.dataset.id));break;
     case"pbCal":if(location.hash!=="#calendar")location.hash="calendar";else render();break;
     case"libPrep":U.prepTab=t.dataset.v;if(location.hash!=="#prep")location.hash="prep";else render();window.scrollTo(0,0);break;
